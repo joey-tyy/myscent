@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Yuenying Scent">
-    <meta name="application-name" content="Yuenying's Scented World">
+    <meta name="apple-mobile-web-app-title" content="Scented World">
+    <meta name="application-name" content="Scented World">
     <meta name="theme-color" content="#FAF7F2">
-    <title>Yuenying's Scented World — Fragrance Archive &amp; Collection</title>
+    <title>Scented World — Fragrance Archive &amp; Collection</title>
 
     <!-- Dynamic App Icons (Apple Touch Icon, Favicon & PWA Manifest) -->
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -97,6 +97,15 @@
             animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
+        /* Individual Editorial Background for Login Page */
+        .login-page-bg {
+            background-color: #231A16;
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(166, 124, 82, 0.32) 0%, transparent 48%),
+                radial-gradient(circle at 85% 82%, rgba(235, 224, 210, 0.14) 0%, transparent 52%),
+                linear-gradient(160deg, #2C221E 0%, #1C1411 55%, #2A1F1A 100%);
+        }
+
         input, select, textarea {
             font-size: 16px !important;
         }
@@ -151,10 +160,16 @@
                             <line x1="46" y1="108.5" x2="74" y2="108.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
                         </svg>
                     </div>
-                    <span class="editorial-title text-[17px] sm:text-lg tracking-[0.06em] font-semibold text-charcoal leading-tight truncate">Yuenying's Scented World</span>
+                    <span class="editorial-title text-[18px] sm:text-xl tracking-[0.06em] font-semibold text-charcoal leading-tight truncate">Scented World</span>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Active User Switcher Button -->
+                    <button type="button" id="active-user-pill" onclick="openUserLoginModal()" title="Switch User Profile" class="h-8 px-2.5 rounded-full bg-champagneLight/75 border border-champagne/45 flex items-center gap-1 text-[10px] font-semibold text-charcoal active:bg-charcoal active:text-white transition-colors cursor-pointer touch-manipulation">
+                        <i data-lucide="user" class="w-3 h-3 text-champagne"></i>
+                        <span id="active-user-name" class="max-w-[68px] truncate">Yuenying</span>
+                    </button>
+
                     <!-- Live Firebase Sync Status Pill -->
                     <button type="button" id="sync-status-pill" onclick="handleSyncStatusTap()" title="Tap to force sync with Firebase Realtime Database" class="h-8 px-2.5 rounded-full bg-white border border-hairline flex items-center gap-1.5 text-[10px] font-medium text-graphite active:bg-ivory transition-colors cursor-pointer touch-manipulation">
                         <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -162,8 +177,8 @@
                     </button>
 
                     <!-- Unified Backup & Restore Button -->
-                    <button type="button" onclick="openBackupModal()" aria-label="Backup and Restore collection" title="Backup &amp; Restore" class="w-9 h-9 rounded-full bg-white active:bg-charcoal text-charcoal active:text-white border border-hairline flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(0,0,0,0.03)] cursor-pointer touch-manipulation">
-                        <i data-lucide="archive-restore" class="w-[16px] h-[16px] text-champagne"></i>
+                    <button type="button" onclick="openBackupModal()" aria-label="Backup and Restore collection" title="Backup &amp; Restore" class="w-8 h-8 rounded-full bg-white active:bg-charcoal text-charcoal active:text-white border border-hairline flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(0,0,0,0.03)] cursor-pointer touch-manipulation">
+                        <i data-lucide="archive-restore" class="w-[15px] h-[15px] text-champagne"></i>
                     </button>
                 </div>
             </div>
@@ -177,7 +192,10 @@
                 
                 <div class="bg-white rounded-2xl border border-hairline p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <h1 class="editorial-title text-2xl font-medium text-charcoal leading-none shrink-0">My Collection</h1>
+                        <div class="flex items-baseline gap-2 min-w-0">
+                            <h1 class="editorial-title text-2xl font-medium text-charcoal leading-none shrink-0">My Collection</h1>
+                            <span id="collection-owner-subtitle" class="text-[11px] font-medium text-champagne truncate">· Yuenying</span>
+                        </div>
                         <span id="results-counter" class="px-2.5 py-1 rounded-full bg-champagneLight/80 border border-champagne/40 text-charcoal font-semibold text-[11px] tracking-wide shrink-0">
                             Total: 0 Items
                         </span>
@@ -259,7 +277,7 @@
                     </button>
                 </div>
 
-                <!-- Floating Compare Action Bar (Active when picking perfumes to compare) -->
+                <!-- Floating Compare Action Bar -->
                 <div id="compare-selection-bar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-40 bg-charcoal text-white rounded-2xl px-4 py-2.5 shadow-xl border border-champagne/40 items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span id="compare-selected-count" class="text-xs font-semibold block">0 Selected</span>
@@ -297,9 +315,52 @@
             <!-- ================= NEW PURCHASE VIEW ================= -->
             <section id="view-new" class="hidden space-y-4">
                 
-                <div class="border-b border-hairline pb-2.5">
-                    <p class="text-[9px] uppercase tracking-[0.18em] text-champagne font-semibold">Archive Entry</p>
-                    <h1 id="form-page-title" class="editorial-title text-xl font-medium text-charcoal">New Purchase</h1>
+                <div class="border-b border-hairline pb-2.5 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-[9px] uppercase tracking-[0.18em] text-champagne font-semibold">Archive Entry</p>
+                        <h1 id="form-page-title" class="editorial-title text-xl font-medium text-charcoal">New Purchase</h1>
+                    </div>
+                    <button type="button" id="toggle-buying-drawer-btn" onclick="toggleBuyingDrawer()" class="h-9 px-3 rounded-full bg-champagneLight/85 border border-champagne/50 text-charcoal text-[10px] uppercase tracking-wider font-semibold flex items-center gap-1.5 active:bg-charcoal active:text-white transition-colors shrink-0 cursor-pointer touch-manipulation">
+                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-champagne"></i>
+                        <span id="toggle-buying-drawer-text">Buying Check</span>
+                    </button>
+                </div>
+
+                <!-- BUYING CHECK PANEL (Inside New Purchase View) -->
+                <div id="buying-check-panel" class="hidden space-y-3.5 bg-ivory/70 rounded-2xl border border-champagne/45 p-3.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-hairline pb-2">
+                        <div>
+                            <span class="text-[9px] uppercase tracking-[0.16em] text-champagne font-semibold block">Pre-Purchase Evaluation</span>
+                            <h2 class="editorial-title text-lg font-medium text-charcoal leading-tight">Buying Similarity Check</h2>
+                        </div>
+                        <button type="button" onclick="closeBuyingDrawer()" class="h-8 px-3 rounded-full bg-white border border-hairline text-[10px] uppercase tracking-wider font-medium text-graphite active:text-charcoal cursor-pointer">
+                            Back
+                        </button>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label for="buying-notes-input" class="text-[10px] uppercase tracking-wider text-graphite font-semibold">Paste Prospective Perfume Notes</label>
+                            <button type="button" onclick="clearBuyingInput()" class="text-[10px] text-champagne font-medium hover:underline cursor-pointer">Clear</button>
+                        </div>
+                        <textarea id="buying-notes-input" rows="3" oninput="evaluateBuyingSimilarity()" placeholder="Paste notes (e.g., 前調: 佛手柑、小荳蔻&#10;中調: 紫羅蘭葉、茉莉&#10;後調: 檀香木、白麝香)" class="w-full p-2.5 rounded-xl bg-white border border-hairline text-[13px] text-charcoal placeholder:text-graphite/45 focus:outline-none focus:border-champagne transition"></textarea>
+                    </div>
+
+                    <!-- Detected Pyramid & Interactive Chips -->
+                    <div id="buying-detected-box" class="hidden bg-white rounded-xl border border-hairline p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider font-semibold text-charcoal">Detected Pyramid</span>
+                            <span id="buying-similar-count-badge" class="px-2.5 py-0.5 rounded-full bg-champagneLight text-charcoal text-[10px] font-semibold">0 Similar</span>
+                        </div>
+                        <div id="buying-pyramid-chips" class="space-y-2"></div>
+                        <button type="button" onclick="insertBuyingNotesToForm()" class="w-full min-h-[38px] rounded-full bg-charcoal text-white text-[10px] uppercase tracking-[0.14em] font-semibold active:bg-champagne transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-champagne"></i>
+                            <span>Looks Good — Insert Notes to Form</span>
+                        </button>
+                    </div>
+
+                    <!-- Ranked Similarity Results -->
+                    <div id="buying-results-list" class="space-y-2"></div>
                 </div>
 
                 <form id="purchase-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
@@ -372,7 +433,7 @@
                                 </div>
                             </div>
 
-                            <!-- Empty Status Checkbox (Shown ONLY in Edit Entry mode) -->
+                            <!-- Empty Status Checkbox -->
                             <div class="pt-2.5 border-t border-hairline/60">
                                 <label for="input-is-empty" class="flex items-center justify-between bg-alabaster border border-hairline rounded-xl px-3 py-2.5 cursor-pointer select-none">
                                     <div>
@@ -388,11 +449,9 @@
                         <div class="space-y-3">
                             <div>
                                 <label class="block text-[10px] uppercase tracking-wider text-graphite font-medium mb-1.5">Volume <span class="text-champagne">*</span></label>
-                                <div id="volume-options-container" class="flex flex-wrap gap-1.5">
-                                    <!-- Injected dynamically based on category -->
-                                </div>
+                                <div id="volume-options-container" class="flex flex-wrap gap-1.5"></div>
                                 <div id="custom-volume-wrapper" class="hidden mt-2 relative">
-                                    <input type="number" id="input-volume" required="" min="0.1" step="0.1" inputmode="decimal" placeholder="Enter custom volume" oninput="updateLivePricePerMl()" class="w-full h-10 pl-3 pr-9 rounded-xl bg-alabaster border border-hairline text-charcoal focus:outline-none focus:border-champagne focus:bg-white transition">
+                                    <input type="number" id="input-volume" min="0.1" step="0.1" inputmode="decimal" placeholder="Enter custom volume" oninput="updateLivePricePerMl()" class="w-full h-10 pl-3 pr-9 rounded-xl bg-alabaster border border-hairline text-charcoal focus:outline-none focus:border-champagne focus:bg-white transition">
                                     <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-graphite font-medium">mL</span>
                                 </div>
                             </div>
@@ -609,7 +668,7 @@
                         <button type="button" onclick="clearFormEntries()" class="min-h-[40px] px-3.5 rounded-full border border-hairline bg-white text-[10px] uppercase tracking-[0.12em] font-medium text-graphite active:text-charcoal transition shrink-0 cursor-pointer">
                             Clear Entry
                         </button>
-                        <button type="submit" id="submit-btn" onclick="if(!document.getElementById('purchase-form').checkValidity()){ document.getElementById('purchase-form').reportValidity(); }" class="flex-1 min-h-[42px] rounded-full bg-charcoal text-white text-[11px] uppercase tracking-[0.14em] font-medium active:bg-champagne transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="submit" id="submit-btn" onclick="triggerSubmitValidation()" class="flex-1 min-h-[42px] rounded-full bg-charcoal text-white text-[11px] uppercase tracking-[0.14em] font-medium active:bg-champagne transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
                             <i data-lucide="check" class="w-3.5 h-3.5"></i>
                             <span id="submit-btn-text">Save Entry</span>
                         </button>
@@ -618,89 +677,19 @@
                 </form>
             </section>
 
-            <!-- ================= BUYING / PROSPECTIVE CHECK VIEW ================= -->
-            <section id="view-buying" class="hidden space-y-4">
-                <div class="border-b border-hairline pb-2.5 flex items-end justify-between gap-2">
-                    <div>
-                        <p class="text-[9px] uppercase tracking-[0.18em] text-champagne font-semibold">Wishlist &amp; Overlap Radar</p>
-                        <h1 class="editorial-title text-xl font-medium text-charcoal">Buying Check</h1>
-                    </div>
-                    <button type="button" onclick="clearBuyingEvaluator()" class="px-3 py-1 rounded-full border border-hairline bg-white text-[10px] uppercase tracking-wider font-medium text-graphite active:text-charcoal cursor-pointer">
-                        Clear
-                    </button>
-                </div>
-
-                <!-- Candidate Perfume Notes Card -->
-                <div class="bg-white rounded-2xl border border-hairline p-3.5 space-y-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-                    <!-- Paste Notes Box -->
-                    <div class="bg-alabaster/90 rounded-xl border border-dashed border-champagne/60 p-2.5 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="buying-notes-paragraph" class="text-[10px] uppercase tracking-wider text-charcoal font-medium flex items-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-3 h-3 text-champagne"></i>
-                                <span>Paste Perfume Notes</span>
-                            </label>
-                            <button type="button" onclick="analyzeBuyingCandidate()" class="min-h-[30px] px-3.5 rounded-full bg-charcoal text-white text-[9px] uppercase tracking-wider font-medium active:bg-champagne transition cursor-pointer touch-manipulation">
-                                Detect &amp; Compare
-                            </button>
-                        </div>
-                        <textarea id="buying-notes-paragraph" rows="4" oninput="autoDetectBuyingNotesLive()" placeholder="Paste perfume notes (e.g.,&#10;前調: 佛手柑、小荳蔻&#10;中調: 紫羅蘭葉、鳶尾花&#10;後調: 檀香木、白麝香)" class="w-full p-2.5 rounded-lg bg-white border border-hairline text-[13px] text-charcoal placeholder:text-graphite/45 focus:outline-none focus:border-champagne transition"></textarea>
-                    </div>
-
-                    <!-- Auto-Detected Pyramid Preview / Editable Fields + Interactive Matching Chips -->
-                    <div class="space-y-2.5 pt-0.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] uppercase tracking-wider text-graphite font-semibold">Detected Olfactory Pyramid</span>
-                            <span id="buying-detect-badge" class="text-[9px] text-champagne font-medium">Tap a matched note to filter</span>
-                        </div>
-                        <div class="space-y-2">
-                            <div class="space-y-1.5">
-                                <div class="relative flex items-center">
-                                    <span class="absolute left-2.5 px-1.5 py-0.5 rounded bg-champagneLight/85 border border-champagne/30 text-[9px] font-semibold text-charcoal pointer-events-none">前調 Top</span>
-                                    <input type="text" id="buying-top-notes" oninput="onBuyingPyramidEdit()" placeholder="Top notes..." class="w-full h-9 pl-20 pr-3 rounded-xl bg-alabaster border border-hairline text-[12px] text-charcoal focus:outline-none focus:border-champagne focus:bg-white transition">
-                                </div>
-                                <div id="buying-top-chips" class="hidden flex-wrap gap-1.5 px-0.5"></div>
-                            </div>
-                            <div class="space-y-1.5">
-                                <div class="relative flex items-center">
-                                    <span class="absolute left-2.5 px-1.5 py-0.5 rounded bg-champagneLight/85 border border-champagne/30 text-[9px] font-semibold text-charcoal pointer-events-none">中調 Heart</span>
-                                    <input type="text" id="buying-heart-notes" oninput="onBuyingPyramidEdit()" placeholder="Heart notes..." class="w-full h-9 pl-20 pr-3 rounded-xl bg-alabaster border border-hairline text-[12px] text-charcoal focus:outline-none focus:border-champagne focus:bg-white transition">
-                                </div>
-                                <div id="buying-heart-chips" class="hidden flex-wrap gap-1.5 px-0.5"></div>
-                            </div>
-                            <div class="space-y-1.5">
-                                <div class="relative flex items-center">
-                                    <span class="absolute left-2.5 px-1.5 py-0.5 rounded bg-champagneLight/85 border border-champagne/30 text-[9px] font-semibold text-charcoal pointer-events-none">後調 Base</span>
-                                    <input type="text" id="buying-base-notes" oninput="onBuyingPyramidEdit()" placeholder="Base notes..." class="w-full h-9 pl-20 pr-3 rounded-xl bg-alabaster border border-hairline text-[12px] text-charcoal focus:outline-none focus:border-champagne focus:bg-white transition">
-                                </div>
-                                <div id="buying-base-chips" class="hidden flex-wrap gap-1.5 px-0.5"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Similarity Analysis Results Container -->
-                <div id="buying-results-container" class="hidden space-y-3.5"></div>
-            </section>
-
         </main>
 
         <!-- BOTTOM NAV BAR -->
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-50 bg-alabaster/95 backdrop-blur-md border-t border-hairline pt-2.5 px-3.5 safe-bottom shadow-[0_-6px_20px_rgba(44,34,30,0.05)]" aria-label="Primary Bottom Navigation">
-            <div class="grid grid-cols-[1.45fr_auto_1fr] items-center gap-1.5 bg-ivory p-1.5 rounded-full border border-hairline relative">
-                <button type="button" id="nav-collection" onclick="switchView('collection')" class="min-h-[50px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-semibold transition-all duration-200 bg-charcoal text-white shadow-xs cursor-pointer">
-                    <i data-lucide="layout-grid" class="w-[18px] h-[18px] shrink-0"></i>
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-50 bg-alabaster/95 backdrop-blur-md border-t border-hairline pt-2.5 px-4 safe-bottom shadow-[0_-6px_20px_rgba(44,34,30,0.05)]" aria-label="Primary Bottom Navigation">
+            <div class="flex items-center bg-ivory p-1 rounded-full border border-hairline">
+                <button type="button" id="nav-collection" onclick="switchView('collection')" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium transition-all duration-200 bg-charcoal text-white shadow-xs cursor-pointer">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
                     <span>Collection</span>
-                    <span id="nav-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/20 text-white font-medium">0</span>
+                    <span id="nav-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-normal">0</span>
                 </button>
-                <div class="flex justify-center px-1">
-                    <button type="button" id="nav-new" onclick="switchView('new')" aria-label="New Purchase" class="-mt-5 w-14 h-14 rounded-full bg-champagne text-white border-4 border-alabaster shadow-[0_6px_16px_rgba(44,34,30,0.18)] flex flex-col items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer">
-                        <i data-lucide="plus" class="w-5 h-5 stroke-[2.25]"></i>
-                        <span class="text-[8px] uppercase tracking-[0.12em] font-semibold leading-none mt-0.5">New</span>
-                    </button>
-                </div>
-                <button type="button" id="nav-buying" onclick="switchView('buying')" class="min-h-[46px] flex items-center justify-center gap-1.5 px-2.5 rounded-full text-[11px] uppercase tracking-[0.1em] font-medium transition-all duration-200 text-graphite active:text-charcoal cursor-pointer">
-                    <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
-                    <span>Buying</span>
+                <button type="button" id="nav-new" onclick="switchView('new')" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium transition-all duration-200 text-graphite active:text-charcoal cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>New Purchase</span>
                 </button>
             </div>
         </nav>
@@ -825,11 +814,11 @@
 
                     <button type="button" onclick="downloadBackupJSON()" class="w-full min-h-[42px] rounded-full bg-charcoal text-white text-[11px] uppercase tracking-[0.14em] font-medium active:bg-champagne transition shadow-xs flex items-center justify-center gap-2 cursor-pointer">
                         <i data-lucide="file-down" class="w-4 h-4 text-champagne"></i>
-                        <span>Download Backup (.json)</span>
+                        <span>Download Full Backup (.json)</span>
                     </button>
 
-                    <button type="button" onclick="downloadIngredientsBackup()" class="w-full min-h-[40px] rounded-full border border-champagne/60 bg-champagneLight/45 text-charcoal text-[11px] uppercase tracking-[0.12em] font-medium active:bg-champagneLight transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="sprout" class="w-4 h-4 text-champagne"></i>
+                    <button type="button" onclick="downloadIngredientsMarkdown()" class="w-full min-h-[40px] rounded-full border border-hairline bg-alabaster text-charcoal text-[11px] uppercase tracking-[0.12em] font-medium active:bg-ivory transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="sprout" class="w-3.5 h-3.5 text-champagne"></i>
                         <span>Export Ingredients List (.md)</span>
                     </button>
                 </div>
@@ -852,7 +841,7 @@
                             <i data-lucide="folder-open" class="w-4 h-4 text-champagne"></i>
                             <span id="restore-file-label">Choose Backup File (.json)</span>
                         </div>
-                        <span class="text-[10px] text-graphite/70">Supports Yuenying's Scented World archive files</span>
+                        <span class="text-[10px] text-graphite/70">Supports Scented World archive files</span>
                         <input id="restore-file-input" type="file" accept=".json,application/json" class="hidden" onchange="handleRestoreFileSelect(event)">
                     </label>
 
@@ -950,6 +939,55 @@
         </div>
     </div>
 
+    <!-- FULL-PAGE LOGIN SCREEN WITH INDIVIDUAL BACKGROUND -->
+    <div id="user-login-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-between login-page-bg text-alabaster overflow-y-auto px-5 py-8 safe-top safe-bottom">
+        <!-- Decorative Botanical / Flacon Watermark Pattern -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden opacity-[0.07] flex items-center justify-center">
+            <svg class="w-[420px] h-[420px] text-champagneLight" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M51 24V15C51 11.5 54.5 9 60 9C65.5 9 69 11.5 69 15V24H51Z" fill="currentColor"/>
+                <rect x="47" y="24" width="26" height="17" fill="currentColor"/>
+                <rect x="34" y="42" width="52" height="58" rx="6" stroke="currentColor" stroke-width="2.5"/>
+                <circle cx="60" cy="71" r="18" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+            </svg>
+        </div>
+
+        <!-- Top Bar (Dismiss button shown only when switching from active session) -->
+        <div class="relative z-10 w-full max-w-[420px] flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-[0.26em] text-champagneLight/75 font-medium">Private Olfactory Vault</span>
+            <button type="button" id="close-login-modal-btn" onclick="closeUserLoginModal()" aria-label="Return to archive" class="hidden h-9 px-3.5 rounded-full bg-white/10 border border-white/15 text-[11px] text-alabaster/90 active:bg-white/20 flex items-center gap-1.5 cursor-pointer backdrop-blur-xs">
+                <span>Back</span>
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <!-- Center Editorial Login Card -->
+        <div class="relative z-10 w-full max-w-[420px] my-auto py-6 space-y-6">
+            <div class="text-center space-y-2.5">
+                <div class="w-16 h-16 rounded-full border border-champagne/60 bg-alabaster flex items-center justify-center mx-auto shadow-[0_10px_30px_rgba(0,0,0,0.35)] p-2.5">
+                    <svg class="w-full h-full text-charcoal" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M51 24V15C51 11.5 54.5 9 60 9C65.5 9 69 11.5 69 15V24H51Z" fill="currentColor"/>
+                        <circle cx="60.5" cy="14.5" r="1.8" fill="#FFFFFF"/>
+                        <rect x="47" y="24" width="26" height="17" fill="currentColor"/>
+                        <rect x="34" y="42" width="52" height="58" rx="6" stroke="currentColor" stroke-width="3.6" fill="#FFFFFF"/>
+                        <path d="M39.5 56.5C46 61 53.5 61.5 60 60.5C66.5 59.5 74 59 80.5 56.5V91C80.5 93.2 78.7 95 76.5 95H43.5C41.3 95 39.5 93.2 39.5 91V56.5Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <p class="text-[10px] uppercase tracking-[0.28em] text-champagne font-semibold">Est. 2023 · Personal Archive</p>
+                <h1 class="editorial-title text-4xl text-alabaster font-medium tracking-wide">Scented World</h1>
+                <p class="text-xs text-champagneLight/75 max-w-[280px] mx-auto leading-relaxed">Select your collector profile to enter your curated fragrance library.</p>
+            </div>
+
+            <!-- Frosted Collector Login Card (Single User: Yuenying) -->
+            <div class="bg-alabaster/95 backdrop-blur-md text-charcoal rounded-3xl border border-champagne/40 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-3.5">
+                <div class="flex items-center justify-between border-b border-hairline pb-2.5">
+                    <span class="text-[10px] uppercase tracking-[0.18em] text-graphite font-semibold">Collector Account</span>
+                    <span class="text-[10px] text-champagne font-medium">Cloud Sync Ready</span>
+                </div>
+                <div id="user-profile-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none w-max max-w-[90vw]">
         <div class="bg-charcoal text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs tracking-wide">
@@ -974,12 +1012,24 @@
             appId: "1:364181424432:web:dc6cd9dee33045b34d20f5"
         };
 
-        const RTDB_COLLECTION_PATH = "yuenying_scented_world/collection";
-        const RTDB_REST_URL = "https://myscent-66412-default-rtdb.firebaseio.com/yuenying_scented_world/collection.json";
+        const RTDB_BASE_URL = "https://myscent-66412-default-rtdb.firebaseio.com";
 
         let rtdb = null;
         let collectionRef = null;
+        let activeDbPath = "yuenying_scented_world/collection";
+        let activeRestUrl = `${RTDB_BASE_URL}/${activeDbPath}.json`;
+        let unsubscribeRtdb = null;
         let lastFirebaseError = "";
+        let wsConnected = false;
+        let lastSyncedHash = "";
+
+        function getUserDbPath(userId) {
+            if (!userId || userId === "yuenying") {
+                return "yuenying_scented_world/collection";
+            }
+            const safeId = String(userId).toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+            return `scented_world_users/${safeId}/collection`;
+        }
 
         window.updateSyncStatusUI = function(state, detail = "") {
             const dot = document.getElementById("sync-status-dot");
@@ -988,7 +1038,8 @@
 
             if (state === "synced") {
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                text.textContent = "Synced";
+                text.textContent = "Online";
+                lastFirebaseError = "";
             } else if (state === "syncing") {
                 dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
                 text.textContent = "Syncing";
@@ -999,14 +1050,51 @@
             }
         };
 
+        async function pullViaRestFallback(seedIfEmpty = false) {
+            try {
+                const res = await fetch(`${activeRestUrl}?t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    window.updateSyncStatusUI("offline", `HTTP ${res.status}: ${errText}`);
+                    return false;
+                }
+                const val = await res.json();
+                window.updateSyncStatusUI("synced");
+
+                if (val === null) {
+                    if (seedIfEmpty && Array.isArray(window.collection) && window.collection.length > 0) {
+                        await pushViaRestFallback(window.collection);
+                    }
+                    return true;
+                }
+
+                const remoteList = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+                const newHash = JSON.stringify(remoteList);
+                if (newHash !== lastSyncedHash) {
+                    lastSyncedHash = newHash;
+                    if (typeof window.applyRemoteCollection === "function") {
+                        window.applyRemoteCollection(remoteList);
+                    }
+                }
+                return true;
+            } catch (e) {
+                window.updateSyncStatusUI("offline", e.message || "Network error");
+                return false;
+            }
+        }
+
         async function pushViaRestFallback(itemsArray) {
             try {
-                const res = await fetch(RTDB_REST_URL, {
+                const res = await fetch(activeRestUrl, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(itemsArray)
                 });
                 if (res.ok) {
+                    lastSyncedHash = JSON.stringify(itemsArray);
                     window.updateSyncStatusUI("synced");
                     return true;
                 }
@@ -1021,7 +1109,8 @@
 
         window.pushCollectionToFirebase = async function(itemsArray) {
             window.updateSyncStatusUI("syncing");
-            if (collectionRef) {
+            lastSyncedHash = JSON.stringify(itemsArray);
+            if (collectionRef && wsConnected) {
                 try {
                     await set(collectionRef, itemsArray);
                     window.updateSyncStatusUI("synced");
@@ -1034,12 +1123,52 @@
             return await pushViaRestFallback(itemsArray);
         };
 
+        window.bindFirebaseUserPath = function(userId) {
+            activeDbPath = getUserDbPath(userId);
+            activeRestUrl = `${RTDB_BASE_URL}/${activeDbPath}.json`;
+            lastSyncedHash = "";
+            window.updateSyncStatusUI("syncing");
+
+            if (typeof unsubscribeRtdb === "function") {
+                unsubscribeRtdb();
+                unsubscribeRtdb = null;
+            }
+
+            pullViaRestFallback(true);
+
+            if (rtdb) {
+                collectionRef = ref(rtdb, activeDbPath);
+                unsubscribeRtdb = onValue(collectionRef, (snapshot) => {
+                    const val = snapshot.val();
+                    if (val === null) {
+                        const localItems = Array.isArray(window.collection) ? window.collection : [];
+                        if (localItems.length > 0) {
+                            window.pushCollectionToFirebase(localItems);
+                        } else {
+                            window.updateSyncStatusUI("synced");
+                        }
+                        return;
+                    }
+
+                    const remoteList = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+                    lastSyncedHash = JSON.stringify(remoteList);
+                    if (typeof window.applyRemoteCollection === "function") {
+                        window.applyRemoteCollection(remoteList);
+                    }
+                    window.updateSyncStatusUI("synced");
+                }, (error) => {
+                    lastFirebaseError = error?.code || error?.message || "Permission denied";
+                    pullViaRestFallback(false);
+                });
+            }
+        };
+
         window.handleSyncStatusTap = async function() {
             const currentItems = Array.isArray(window.collection) ? window.collection : [];
             const ok = await window.pushCollectionToFirebase(currentItems);
             if (ok) {
                 if (typeof window.showToast === "function") {
-                    window.showToast(`Cloud synced (${currentItems.length} items)`);
+                    window.showToast(`Online & synced (${currentItems.length} items)`);
                 }
             } else {
                 if (typeof window.showToast === "function") {
@@ -1052,47 +1181,38 @@
             const app = initializeApp(firebaseConfig);
             const auth = getAuth(app);
             rtdb = getDatabase(app);
-            collectionRef = ref(rtdb, RTDB_COLLECTION_PATH);
 
-            // Attempt anonymous sign-in in parallel without blocking database listener
+            const initialUserId = localStorage.getItem("scented_world_active_user_v1") || "yuenying";
+            window.bindFirebaseUserPath(initialUserId);
+
+            setInterval(() => {
+                if (!wsConnected && document.visibilityState !== "hidden") {
+                    pullViaRestFallback(false);
+                }
+            }, 12000);
+
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible") {
+                    pullViaRestFallback(false);
+                }
+            });
+
             signInAnonymously(auth).catch((err) => {
                 console.warn("Firebase anonymous auth skipped:", err?.code || err?.message);
             });
 
             const connectedRef = ref(rtdb, ".info/connected");
             onValue(connectedRef, (snap) => {
-                if (snap.val() === true) {
+                wsConnected = snap.val() === true;
+                if (wsConnected) {
                     window.updateSyncStatusUI("synced");
                 } else {
-                    window.updateSyncStatusUI("syncing");
+                    pullViaRestFallback(false);
                 }
-            });
-
-            onValue(collectionRef, (snapshot) => {
-                const val = snapshot.val();
-                if (val === null) {
-                    // Cloud empty: seed with current local/imported collection
-                    const localItems = Array.isArray(window.collection) ? window.collection : [];
-                    if (localItems.length > 0) {
-                        window.pushCollectionToFirebase(localItems);
-                    } else {
-                        window.updateSyncStatusUI("synced");
-                    }
-                    return;
-                }
-
-                const remoteList = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
-                if (typeof window.applyRemoteCollection === "function") {
-                    window.applyRemoteCollection(remoteList);
-                }
-                window.updateSyncStatusUI("synced");
-            }, (error) => {
-                lastFirebaseError = error?.code || error?.message || "Permission denied";
-                window.updateSyncStatusUI("offline", lastFirebaseError);
             });
         } catch (initErr) {
             lastFirebaseError = initErr?.message || "Init error";
-            window.updateSyncStatusUI("offline", lastFirebaseError);
+            pullViaRestFallback(true);
         }
     </script>
 
@@ -1148,8 +1268,8 @@
                     if (favLink) favLink.href = pngDataUrl;
 
                     const manifest = {
-                        name: "Yuenying's Scented World",
-                        short_name: "Yuenying Scent",
+                        name: "Scented World",
+                        short_name: "Scented World",
                         start_url: ".",
                         display: "standalone",
                         background_color: "#FAF7F2",
@@ -1174,7 +1294,112 @@
             }
         })();
 
-        const LOCAL_STORAGE_KEY = 'yuenying_scented_world_collection_v1';
+        const USERS_STORAGE_KEY = 'scented_world_users_list_v1';
+        const ACTIVE_USER_STORAGE_KEY = 'scented_world_active_user_v1';
+        const YUENYING_LEGACY_STORAGE_KEY = 'yuenying_scented_world_collection_v1';
+
+        let usersList = [];
+        let currentUser = { id: 'yuenying', name: 'Yuenying', role: 'Primary Archive' };
+
+        function getLocalStorageKeyForUser(userId) {
+            if (!userId || userId === 'yuenying') {
+                return YUENYING_LEGACY_STORAGE_KEY;
+            }
+            return `scented_world_collection_${userId}_v1`;
+        }
+
+        function initUserProfiles() {
+            usersList = [{ id: 'yuenying', name: 'Yuenying', role: 'Primary Archive' }];
+            saveUsersList();
+
+            currentUser = usersList[0];
+            localStorage.setItem(ACTIVE_USER_STORAGE_KEY, currentUser.id);
+            updateActiveUserUI();
+        }
+
+        function saveUsersList() {
+            try {
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+            } catch (e) {
+                console.warn('Failed to save users list:', e);
+            }
+        }
+
+        function updateActiveUserUI() {
+            const nameEl = document.getElementById('active-user-name');
+            const subEl = document.getElementById('collection-owner-subtitle');
+            if (nameEl) nameEl.textContent = currentUser.name;
+            if (subEl) subEl.textContent = `· ${currentUser.name}`;
+        }
+
+        function openUserLoginModal(allowDismiss = true) {
+            const closeBtn = document.getElementById('close-login-modal-btn');
+            if (closeBtn) {
+                closeBtn.classList.toggle('hidden', !allowDismiss);
+            }
+            renderUserProfileList();
+            const modal = document.getElementById('user-login-modal');
+            modal.dataset.allowDismiss = allowDismiss ? 'true' : 'false';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeUserLoginModal(event) {
+            const modal = document.getElementById('user-login-modal');
+            if (modal.dataset.allowDismiss === 'false') return;
+            if (event && event.target !== event.currentTarget) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderUserProfileList() {
+            const listEl = document.getElementById('user-profile-list');
+            if (!listEl) return;
+
+            const user = usersList[0] || { id: 'yuenying', name: 'Yuenying', role: 'Primary Archive' };
+
+            listEl.innerHTML = `
+                <button type="button" onclick="selectUserProfile('yuenying')" class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer touch-manipulation bg-charcoal text-white border-charcoal shadow-sm">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-serif text-lg font-semibold shrink-0 bg-champagne text-white">
+                            Y
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-semibold truncate">${escapeHTML(user.name)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] uppercase tracking-wider font-semibold bg-white/15 text-champagneLight">Owner</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="shrink-0">
+                        <span class="px-2.5 py-1 rounded-full bg-champagne text-white text-[10px] uppercase tracking-wider font-semibold">Enter</span>
+                    </div>
+                </button>`;
+        }
+
+        function selectUserProfile(userId) {
+            const targetUser = usersList.find(u => u.id === userId) || usersList[0];
+            if (!targetUser) return;
+
+            currentUser = targetUser;
+            localStorage.setItem(ACTIVE_USER_STORAGE_KEY, currentUser.id);
+            updateActiveUserUI();
+
+            if (compareMode) exitCompareMode();
+            resetFilters();
+            loadCollection();
+
+            if (typeof window.bindFirebaseUserPath === 'function') {
+                window.bindFirebaseUserPath(currentUser.id);
+            }
+
+            const modal = document.getElementById('user-login-modal');
+            modal.dataset.allowDismiss = 'true';
+            closeUserLoginModal();
+            switchView('collection');
+            showToast(`Signed in as ${currentUser.name}`);
+        }
 
         const MONTH_NAMES = [
             'January', 'February', 'March', 'April', 'May', 'June',
@@ -1183,364 +1408,364 @@
 
         const DEFAULT_COLLECTION = [
             {
-                "id": "perf-1794981699607",
-                "category": "Sample",
-                "brand": "BYREDO",
-                "name": "Oboro",
-                "color": "#E22400",
-                "volume": 5,
-                "price": 0,
-                "giftedBy": "GD",
-                "merchant": "Byredo",
-                "purchaseDate": "2026-11",
-                "month": 11,
-                "year": 2026,
-                "generalNotes": "清新調",
-                "topNotesZh": "生薑、佛手柑、黑胡椒",
-                "topNotesEn": "Ginger, Bergamot, Black Pepper",
-                "heartNotesZh": "紫羅蘭葉、礦物調、牡丹",
-                "heartNotesEn": "Violet Leaf, Mineral Notes, Peony",
-                "baseNotesZh": "焚香、香根草、琥珀、鹽",
-                "baseNotesEn": "Incense, Vetiver, Amber, Salt",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgqtzTP772PhwgAL03oj9nAM679rEYCXifFExf_L7BeA&s=10",
-                "isEmpty": false
+                id: "perf-1794981699607",
+                category: "Sample",
+                brand: "BYREDO",
+                name: "Oboro",
+                color: "#E22400",
+                volume: 5,
+                price: 0,
+                giftedBy: "GD",
+                merchant: "Byredo",
+                purchaseDate: "2026-11",
+                month: 11,
+                year: 2026,
+                generalNotes: "清新調",
+                topNotesZh: "生薑、佛手柑、黑胡椒",
+                topNotesEn: "Ginger, Bergamot, Black Pepper",
+                heartNotesZh: "紫羅蘭葉、礦物調、牡丹",
+                heartNotesEn: "Violet Leaf, Mineral Notes, Peony",
+                baseNotesZh: "焚香、香根草、琥珀、鹽",
+                baseNotesEn: "Incense, Vetiver, Amber, Salt",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgqtzTP772PhwgAL03oj9nAM679rEYCXifFExf_L7BeA&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794980571435",
-                "category": "Sample",
-                "brand": "AESOP",
-                "name": "Aurner",
-                "color": "#ADADAD",
-                "volume": 5,
-                "price": 0,
-                "giftedBy": "GD",
-                "merchant": "Aesop",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "清新調",
-                "topNotesZh": "羅馬洋甘菊、小荳蔻、粉紅胡椒",
-                "topNotesEn": "Roman Chamomile, Cardamom, Pink Pepper",
-                "heartNotesZh": "木蘭葉、天竺葵、小荳蔻",
-                "heartNotesEn": "Magnolia Leaf, Geranium, Cardamom",
-                "baseNotesZh": "檀香、雪松心、香附子之心",
-                "baseNotesEn": "Sandalwood, Cedar Heart, Cypriol Heart",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQNu46vpPnCh3YV02pHgF7S1qhOvhDUBsuJMjWuT_eWg&s=10",
-                "isEmpty": false
+                id: "perf-1794980571435",
+                category: "Sample",
+                brand: "AESOP",
+                name: "Aurner",
+                color: "#ADADAD",
+                volume: 5,
+                price: 0,
+                giftedBy: "GD",
+                merchant: "Aesop",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "清新調",
+                topNotesZh: "羅馬洋甘菊、小荳蔻、粉紅胡椒",
+                topNotesEn: "Roman Chamomile, Cardamom, Pink Pepper",
+                heartNotesZh: "木蘭葉、天竺葵、小荳蔻",
+                heartNotesEn: "Magnolia Leaf, Geranium, Cardamom",
+                baseNotesZh: "檀香、雪松心、香附子之心",
+                baseNotesEn: "Sandalwood, Cedar Heart, Cypriol Heart",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQNu46vpPnCh3YV02pHgF7S1qhOvhDUBsuJMjWuT_eWg&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794974221879",
-                "category": "Sample",
-                "brand": "DIPTYQUE",
-                "name": "34 Boulevard Saint-Germain",
-                "color": "#000000",
-                "volume": 5,
-                "price": 0,
-                "giftedBy": "GD",
-                "merchant": "Diptyque",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "琥珀調",
-                "topNotesZh": "肉桂、丁香、粉色胡椒、黑醋栗葉、柑橘",
-                "topNotesEn": "Cinnamon, Clove, Pink Pepper, Cassis, Citrus",
-                "heartNotesZh": "鳶尾、玫瑰、紫羅蘭、天竺葵、晚香玉",
-                "heartNotesEn": "Iris, Violet, Rose, Geranium, Tuberose",
-                "baseNotesZh": "木質元素、檀木、琥珀、香草",
-                "baseNotesEn": "Woody Notes, Sandalwood, Amber, Vanilla",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxesqSlEPqD0jJClX0XqLCZwcaBsbSk4j0IVc54oETqw&s=10",
-                "isEmpty": false
+                id: "perf-1794974221879",
+                category: "Sample",
+                brand: "DIPTYQUE",
+                name: "34 Boulevard Saint-Germain",
+                color: "#000000",
+                volume: 5,
+                price: 0,
+                giftedBy: "GD",
+                merchant: "Diptyque",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "琥珀調",
+                topNotesZh: "肉桂、丁香、粉色胡椒、黑醋栗葉、柑橘",
+                topNotesEn: "Cinnamon, Clove, Pink Pepper, Cassis, Citrus",
+                heartNotesZh: "鳶尾、玫瑰、紫羅蘭、天竺葵、晚香玉",
+                heartNotesEn: "Iris, Violet, Rose, Geranium, Tuberose",
+                baseNotesZh: "木質元素、檀木、琥珀、香草",
+                baseNotesEn: "Woody Notes, Sandalwood, Amber, Vanilla",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxesqSlEPqD0jJClX0XqLCZwcaBsbSk4j0IVc54oETqw&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794973887830",
-                "category": "Sample",
-                "brand": "DIPTYQUE",
-                "name": "Lilyphéa",
-                "color": "#ADADAD / #A7C6FF",
-                "volume": 5,
-                "price": 0,
-                "giftedBy": "GD",
-                "merchant": "Diptyque",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "清新調",
-                "topNotesZh": "小豆蔻",
-                "topNotesEn": "Cardamom",
-                "heartNotesZh": "紫羅蘭葉",
-                "heartNotesEn": "Violet Leaves",
-                "baseNotesZh": "香草",
-                "baseNotesEn": "Vanilla",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-6Pp8O0G9ns3R670F3iCRuvw1eygIdd9cnBDLYUsemg&s=10",
-                "isEmpty": false
+                id: "perf-1794973887830",
+                category: "Sample",
+                brand: "DIPTYQUE",
+                name: "Lilyphéa",
+                color: "#ADADAD / #A7C6FF",
+                volume: 5,
+                price: 0,
+                giftedBy: "GD",
+                merchant: "Diptyque",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "清新調",
+                topNotesZh: "小豆蔻",
+                topNotesEn: "Cardamom",
+                heartNotesZh: "紫羅蘭葉",
+                heartNotesEn: "Violet Leaves",
+                baseNotesZh: "香草",
+                baseNotesEn: "Vanilla",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-6Pp8O0G9ns3R670F3iCRuvw1eygIdd9cnBDLYUsemg&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794970643658",
-                "category": "Sample",
-                "brand": "MENDITTOROSA",
-                "name": "South",
-                "color": "",
-                "volume": 2,
-                "price": 0,
-                "giftedBy": "Rex",
-                "merchant": "Scented Niche",
-                "purchaseDate": "2023-10",
-                "month": 10,
-                "year": 2023,
-                "generalNotes": "木質調",
-                "topNotesZh": "義大利佛手柑、埃及羅勒、仙客來",
-                "topNotesEn": "Italian Bergamot, Egyptian Basil, Cyclamen",
-                "heartNotesZh": "柔和茉莉、烘乾床單香、紫丁香（山梅花）",
-                "heartNotesEn": "Soft Jasmine, “Dry Cleaning Cover” Accord, Syringa",
-                "baseNotesZh": "澳洲檀木、白檀木、綠榛果、麵包香、稀木、胡蘿蔔籽、阿米香樹木",
-                "baseNotesEn": "Australian Sandalwood, White Sandalwood, Green Hazelnuts, Bread Accord, Precious Woods, Carrot Seeds, Amyris Wood",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQgewdcwQC1RS217CwEzge4CbhEEgE7EDujyh-FkqruA&s=10",
-                "isEmpty": false
+                id: "perf-1794970643658",
+                category: "Sample",
+                brand: "MENDITTOROSA",
+                name: "South",
+                color: "",
+                volume: 2,
+                price: 0,
+                giftedBy: "Rex",
+                merchant: "Scented Niche",
+                purchaseDate: "2023-10",
+                month: 10,
+                year: 2023,
+                generalNotes: "木質調",
+                topNotesZh: "義大利佛手柑、埃及羅勒、仙客來",
+                topNotesEn: "Italian Bergamot, Egyptian Basil, Cyclamen",
+                heartNotesZh: "柔和茉莉、烘乾床單香、紫丁香（山梅花）",
+                heartNotesEn: "Soft Jasmine, “Dry Cleaning Cover” Accord, Syringa",
+                baseNotesZh: "澳洲檀木、白檀木、綠榛果、麵包香、稀木、胡蘿蔔籽、阿米香樹木",
+                baseNotesEn: "Australian Sandalwood, White Sandalwood, Green Hazelnuts, Bread Accord, Precious Woods, Carrot Seeds, Amyris Wood",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQgewdcwQC1RS217CwEzge4CbhEEgE7EDujyh-FkqruA&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794970428251",
-                "category": "Sample",
-                "brand": "BYREDO",
-                "name": "La Tulipe",
-                "color": "",
-                "volume": 2,
-                "price": 0,
-                "giftedBy": "GD",
-                "merchant": "Byredo Japan",
-                "purchaseDate": "2026-11",
-                "month": 11,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "小蒼蘭、仙客來、大黃",
-                "topNotesEn": "Cyclamen, Freesia, Rhubarb",
-                "heartNotesZh": "鬱金香",
-                "heartNotesEn": "Tulip",
-                "baseNotesZh": "淺色木質香、香根草",
-                "baseNotesEn": "Blonde Woods, Vetiver",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUcgheAoSaWnnAxnwVdTQcUWZRggny9N5H14Yz8mUYIQ&s=10",
-                "isEmpty": false
+                id: "perf-1794970428251",
+                category: "Sample",
+                brand: "BYREDO",
+                name: "La Tulipe",
+                color: "",
+                volume: 2,
+                price: 0,
+                giftedBy: "GD",
+                merchant: "Byredo Japan",
+                purchaseDate: "2026-11",
+                month: 11,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "小蒼蘭、仙客來、大黃",
+                topNotesEn: "Cyclamen, Freesia, Rhubarb",
+                heartNotesZh: "鬱金香",
+                heartNotesEn: "Tulip",
+                baseNotesZh: "淺色木質香、香根草",
+                baseNotesEn: "Blonde Woods, Vetiver",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUcgheAoSaWnnAxnwVdTQcUWZRggny9N5H14Yz8mUYIQ&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794970293881",
-                "category": "Decant",
-                "brand": "PERRIS MONTE CARLO",
-                "name": "Tubereuse Absolue",
-                "color": "",
-                "volume": 2,
-                "price": 48,
-                "giftedBy": "",
-                "merchant": "The First Scent",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "佛手柑、小荳蔻、薰衣草、白松香",
-                "topNotesEn": "Bergamot, Cardamom, Lavender, Galbanum",
-                "heartNotesZh": "晚香玉、沙巴茉莉、梔子花",
-                "heartNotesEn": "Tuberose, Jasmine Sambac, Gardenia",
-                "baseNotesZh": "橙花、雪松、香根草、麝香",
-                "baseNotesEn": "Orange Blossom, Cedar, Vetiver, Musk",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkfSwsdjzEoncd0kIkE36SSo8mM-9RQLU8q8v7kvUopA&s=10",
-                "isEmpty": false
+                id: "perf-1794970293881",
+                category: "Decant",
+                brand: "PERRIS MONTE CARLO",
+                name: "Tubereuse Absolue",
+                color: "",
+                volume: 2,
+                price: 48,
+                giftedBy: "",
+                merchant: "The First Scent",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "佛手柑、小荳蔻、薰衣草、白松香",
+                topNotesEn: "Bergamot, Cardamom, Lavender, Galbanum",
+                heartNotesZh: "晚香玉、沙巴茉莉、梔子花",
+                heartNotesEn: "Tuberose, Jasmine Sambac, Gardenia",
+                baseNotesZh: "橙花、雪松、香根草、麝香",
+                baseNotesEn: "Orange Blossom, Cedar, Vetiver, Musk",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkfSwsdjzEoncd0kIkE36SSo8mM-9RQLU8q8v7kvUopA&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794970085379",
-                "category": "Decant",
-                "brand": "INITIO PARFUMS",
-                "name": "Rehab",
-                "color": "",
-                "volume": 2,
-                "price": 78,
-                "giftedBy": "",
-                "merchant": "The First Scent",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "清新調",
-                "topNotesZh": "薰衣草、佛手柑、黑胡椒、香料",
-                "topNotesEn": "Bergamot, Lavender",
-                "heartNotesZh": "雪松、香根草、廣藿香、希蒂鶯",
-                "heartNotesEn": "Cedarwood, Patchouli, Vetiver, Hedione",
-                "baseNotesZh": "檀香、麝香、癒創木",
-                "baseNotesEn": "Sandalwood, Musk, Guaiac Wood",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaBTvddzN1T4nE0cT7RSzjrvtjNaC17QT0Z9B6Qn8r3A&s=10",
-                "isEmpty": false
+                id: "perf-1794970085379",
+                category: "Decant",
+                brand: "INITIO PARFUMS",
+                name: "Rehab",
+                color: "",
+                volume: 2,
+                price: 78,
+                giftedBy: "",
+                merchant: "The First Scent",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "清新調",
+                topNotesZh: "薰衣草、佛手柑、黑胡椒、香料",
+                topNotesEn: "Bergamot, Lavender",
+                heartNotesZh: "雪松、香根草、廣藿香、希蒂鶯",
+                heartNotesEn: "Cedarwood, Patchouli, Vetiver, Hedione",
+                baseNotesZh: "檀香、麝香、癒創木",
+                baseNotesEn: "Sandalwood, Musk, Guaiac Wood",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaBTvddzN1T4nE0cT7RSzjrvtjNaC17QT0Z9B6Qn8r3A&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794969704405",
-                "category": "Decant",
-                "brand": "MITH",
-                "name": "Nude",
-                "color": "",
-                "volume": 2,
-                "price": 44,
-                "giftedBy": "",
-                "merchant": "The First Scent",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "佛手柑、梨、蜜桃",
-                "topNotesEn": "Bergamot, Pear, Peach",
-                "heartNotesZh": "紫羅蘭葉、牡丹、鈴蘭",
-                "heartNotesEn": "Violet Leaves, Peony, Lily-Of-The-Valley",
-                "baseNotesZh": "香根草、零陵香豆、橡木苔、麝香",
-                "baseNotesEn": "Vetiver, Tonka Bean, Moss, Musk",
-                "remarks": "",
-                "photo": "https://www.thefirstscent.com/cdn/shop/files/800x_1f9cd864-ea44-4203-bb78-6eb18915e62a.jpg?v=1793380955&width=1220",
-                "isEmpty": false
+                id: "perf-1794969704405",
+                category: "Decant",
+                brand: "MITH",
+                name: "Nude",
+                color: "",
+                volume: 2,
+                price: 44,
+                giftedBy: "",
+                merchant: "The First Scent",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "佛手柑、梨、蜜桃",
+                topNotesEn: "Bergamot, Pear, Peach",
+                heartNotesZh: "紫羅蘭葉、牡丹、鈴蘭",
+                heartNotesEn: "Violet Leaves, Peony, Lily-Of-The-Valley",
+                baseNotesZh: "香根草、零陵香豆、橡木苔、麝香",
+                baseNotesEn: "Vetiver, Tonka Bean, Moss, Musk",
+                remarks: "",
+                photo: "https://www.thefirstscent.com/cdn/shop/files/800x_1f9cd864-ea44-4203-bb78-6eb18915e62a.jpg?v=1793380955&width=1220",
+                isEmpty: false
             },
             {
-                "id": "perf-1794968824170",
-                "category": "Bottle",
-                "brand": "MITH ONE FINE DAY",
-                "name": "Unknown",
-                "color": "",
-                "volume": 50,
-                "price": 399,
-                "giftedBy": "",
-                "merchant": "Top Accessories",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "梨",
-                "topNotesEn": "Pear",
-                "heartNotesZh": "麝香錦葵、茉莉、苔蘚",
-                "heartNotesEn": "Ambrette, Jasmine, Moss",
-                "baseNotesZh": "木質香、乾琥珀、麝香、降龍涎香醚",
-                "baseNotesEn": "Woody, Dry Amber, Musk, Ambroxan",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrfgQ3bRIFzMEvXbO_XrCt4Uqnxsm_9qqzKhecXwtHzg&s=10",
-                "isEmpty": false
+                id: "perf-1794968824170",
+                category: "Bottle",
+                brand: "MITH ONE FINE DAY",
+                name: "Unknown",
+                color: "",
+                volume: 50,
+                price: 399,
+                giftedBy: "",
+                merchant: "Top Accessories",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "梨",
+                topNotesEn: "Pear",
+                heartNotesZh: "麝香錦葵、茉莉、苔蘚",
+                heartNotesEn: "Ambrette, Jasmine, Moss",
+                baseNotesZh: "木質香、乾琥珀、麝香、降龍涎香醚",
+                baseNotesEn: "Woody, Dry Amber, Musk, Ambroxan",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrfgQ3bRIFzMEvXbO_XrCt4Uqnxsm_9qqzKhecXwtHzg&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794968697476",
-                "category": "Bottle",
-                "brand": "MITH",
-                "name": "Green Sandalwood",
-                "color": "#FDC700",
-                "volume": 60,
-                "price": 528,
-                "giftedBy": "",
-                "merchant": "MITH Bangkok (IG)",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "琥珀調",
-                "topNotesZh": "綠意、小豆蔻",
-                "topNotesEn": "Green Notes, Cardamom",
-                "heartNotesZh": "鳶尾花、紫羅蘭",
-                "heartNotesEn": "Iris, Violet",
-                "baseNotesZh": "檀香木、琥珀、麝香",
-                "baseNotesEn": "Sandalwood, Musk, Amber",
-                "remarks": "",
-                "photo": "https://www.thefirstscent.com/cdn/shop/files/mith-green-sandalwood-bn-canvas.jpg?v=1793905667&width=1220",
-                "isEmpty": false
+                id: "perf-1794968697476",
+                category: "Bottle",
+                brand: "MITH",
+                name: "Green Sandalwood",
+                color: "#FDC700",
+                volume: 60,
+                price: 528,
+                giftedBy: "",
+                merchant: "MITH Bangkok (IG)",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "琥珀調",
+                topNotesZh: "綠意、小豆蔻",
+                topNotesEn: "Green Notes, Cardamom",
+                heartNotesZh: "鳶尾花、紫羅蘭",
+                heartNotesEn: "Iris, Violet",
+                baseNotesZh: "檀香木、琥珀、麝香",
+                baseNotesEn: "Sandalwood, Musk, Amber",
+                remarks: "",
+                photo: "https://www.thefirstscent.com/cdn/shop/files/mith-green-sandalwood-bn-canvas.jpg?v=1793905667&width=1220",
+                isEmpty: false
             },
             {
-                "id": "perf-1794968412016",
-                "category": "Bottle",
-                "brand": "AUX PARADIS",
-                "name": "Osmanthus",
-                "color": "",
-                "volume": 15,
-                "price": 200,
-                "giftedBy": "",
-                "merchant": "Aux Paradis Osaka",
-                "purchaseDate": "2024-12",
-                "month": 12,
-                "year": 2024,
-                "generalNotes": "花香調",
-                "topNotesZh": "義大利佛手柑、巴西甜橙",
-                "topNotesEn": "Italian Bergamot, Brazilian Orange",
-                "heartNotesZh": "中國雲南桂花原精、印度茉莉、科摩羅依蘭",
-                "heartNotesEn": "Yunnan (China) Osmanthus, Indian Jasmine, Comoro Ylang-Ylang",
-                "baseNotesZh": "中國花梨木、白麝香",
-                "baseNotesEn": "Chinese Ho Wood, White Musk",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRc57Ofu2f-whItkqnNv-9jN2e5Hwq4Ad8_LLQR3znWaA&s=10",
-                "isEmpty": false
+                id: "perf-1794968412016",
+                category: "Bottle",
+                brand: "AUX PARADIS",
+                name: "Osmanthus",
+                color: "",
+                volume: 15,
+                price: 200,
+                giftedBy: "",
+                merchant: "Aux Paradis Osaka",
+                purchaseDate: "2024-12",
+                month: 12,
+                year: 2024,
+                generalNotes: "花香調",
+                topNotesZh: "義大利佛手柑、巴西甜橙",
+                topNotesEn: "Italian Bergamot, Brazilian Orange",
+                heartNotesZh: "中國雲南桂花原精、印度茉莉、科摩羅依蘭",
+                heartNotesEn: "Yunnan (China) Osmanthus, Indian Jasmine, Comoro Ylang-Ylang",
+                baseNotesZh: "中國花梨木、白麝香",
+                baseNotesEn: "Chinese Ho Wood, White Musk",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRc57Ofu2f-whItkqnNv-9jN2e5Hwq4Ad8_LLQR3znWaA&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794968257412",
-                "category": "Bottle",
-                "brand": "SW19",
-                "name": "Noon",
-                "color": "",
-                "volume": 50,
-                "price": 715,
-                "giftedBy": "",
-                "merchant": "Sephora New Town Plaza",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "綠葉、水、薄荷、杏仁花",
-                "topNotesEn": "Green Leaf, Aqua, Mint, Almond Blossom",
-                "heartNotesZh": "香根草、薰衣草、鈴蘭",
-                "heartNotesEn": "Vetiver, Lavender, Lily Of The Vally",
-                "baseNotesZh": "鳶尾草、雪松木、琥珀、麝香",
-                "baseNotesEn": "Orris (Iris), Cedar Wood, Amber, Musk",
-                "remarks": "",
-                "photo": "https://image-optimizer-hk.production.sephora-asia.net/images/product_images/closeup_1_356a192b7913b04c54574d18c28d46e6395428ab_1764315662.png",
-                "isEmpty": false
+                id: "perf-1794968257412",
+                category: "Bottle",
+                brand: "SW19",
+                name: "Noon",
+                color: "",
+                volume: 50,
+                price: 715,
+                giftedBy: "",
+                merchant: "Sephora New Town Plaza",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "綠葉、水、薄荷、杏仁花",
+                topNotesEn: "Green Leaf, Aqua, Mint, Almond Blossom",
+                heartNotesZh: "香根草、薰衣草、鈴蘭",
+                heartNotesEn: "Vetiver, Lavender, Lily Of The Vally",
+                baseNotesZh: "鳶尾草、雪松木、琥珀、麝香",
+                baseNotesEn: "Orris (Iris), Cedar Wood, Amber, Musk",
+                remarks: "",
+                photo: "https://image-optimizer-hk.production.sephora-asia.net/images/product_images/closeup_1_356a192b7913b04c54574d18c28d46e6395428ab_1764315662.png",
+                isEmpty: false
             },
             {
-                "id": "perf-1794967688052",
-                "category": "Bottle",
-                "brand": "FRAGONARD",
-                "name": "Jasmin Perle de Thé",
-                "color": "#000000",
-                "volume": 60,
-                "price": 500,
-                "giftedBy": "",
-                "merchant": "Top Accessories",
-                "purchaseDate": "2026-10",
-                "month": 10,
-                "year": 2026,
-                "generalNotes": "花香調",
-                "topNotesZh": "佛手柑、檸檬",
-                "topNotesEn": "Bergamot, Lemon",
-                "heartNotesZh": "茉莉、金銀花、綠茶",
-                "heartNotesEn": "Jasmine, Honeysuckle, Green Tea",
-                "baseNotesZh": "白雪松、癒創木、白琥珀",
-                "baseNotesEn": "White Cedar, Guaiac Wood, White Amber",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmOG8rvnlbjvCSn9p9i9Qh5_cJm7VV4IDD7vXCco9G8g&s=10",
-                "isEmpty": false
+                id: "perf-1794967688052",
+                category: "Bottle",
+                brand: "FRAGONARD",
+                name: "Jasmin Perle de Thé",
+                color: "#000000",
+                volume: 60,
+                price: 500,
+                giftedBy: "",
+                merchant: "Top Accessories",
+                purchaseDate: "2026-10",
+                month: 10,
+                year: 2026,
+                generalNotes: "花香調",
+                topNotesZh: "佛手柑、檸檬",
+                topNotesEn: "Bergamot, Lemon",
+                heartNotesZh: "茉莉、金銀花、綠茶",
+                heartNotesEn: "Jasmine, Honeysuckle, Green Tea",
+                baseNotesZh: "白雪松、癒創木、白琥珀",
+                baseNotesEn: "White Cedar, Guaiac Wood, White Amber",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmOG8rvnlbjvCSn9p9i9Qh5_cJm7VV4IDD7vXCco9G8g&s=10",
+                isEmpty: false
             },
             {
-                "id": "perf-1794967321591",
-                "category": "Bottle",
-                "brand": "BYREDO",
-                "name": "Desert Dawn",
-                "color": "#ADADAD",
-                "volume": 50,
-                "price": 1550,
-                "giftedBy": "",
-                "merchant": "Byredo K11 Musea",
-                "purchaseDate": "2024-10",
-                "month": 10,
-                "year": 2024,
-                "generalNotes": "木質調",
-                "topNotesZh": "小豆蔻、玫瑰花瓣",
-                "topNotesEn": "Cardamom, Rose Petals",
-                "heartNotesZh": "胡蘿蔔、雪松、檀香",
-                "heartNotesEn": "Carrot, Cedarwood, Sandalwood",
-                "baseNotesZh": "紙莎草、岩蘭草、絲綢麝香",
-                "baseNotesEn": "Papyrus, Vetiver, Silk Musk",
-                "remarks": "",
-                "photo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSC0gfd8IvU4AY5C08gcunQABZ6cp95TZlSOwQPPA57g&s=10",
-                "isEmpty": false
+                id: "perf-1794967321591",
+                category: "Bottle",
+                brand: "BYREDO",
+                name: "Desert Dawn",
+                color: "#ADADAD",
+                volume: 50,
+                price: 1550,
+                giftedBy: "",
+                merchant: "Byredo K11 Musea",
+                purchaseDate: "2024-10",
+                month: 10,
+                year: 2024,
+                generalNotes: "木質調",
+                topNotesZh: "小豆蔻、玫瑰花瓣",
+                topNotesEn: "Cardamom, Rose Petals",
+                heartNotesZh: "胡蘿蔔、雪松、檀香",
+                heartNotesEn: "Carrot, Cedarwood, Sandalwood",
+                baseNotesZh: "紙莎草、岩蘭草、絲綢麝香",
+                baseNotesEn: "Papyrus, Vetiver, Silk Musk",
+                remarks: "",
+                photo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSC0gfd8IvU4AY5C08gcunQABZ6cp95TZlSOwQPPA57g&s=10",
+                isEmpty: false
             }
         ];
 
@@ -1559,6 +1784,8 @@
         let color2Selected = false;
         let pendingRestoreItems = null;
         let pendingRestoreMeta = null;
+        let buyingDetectedState = { top: [], heart: [], base: [], rawText: '' };
+        let buyingSelectedNoteFilter = '';
 
         const VOLUME_PRESETS = {
             Bottle: [10, 15, 50, 60, 100],
@@ -1604,37 +1831,22 @@
             let topNotesZh = item.topNotesZh ? String(item.topNotesZh).trim() : '';
             let topNotesEn = item.topNotesEn ? formatIngredientsField(item.topNotesEn, 'en') : '';
             if (!topNotesZh && !topNotesEn && item.topNotes) {
-                if (typeof item.topNotes === 'object') {
-                    topNotesZh = item.topNotes.zh ? String(item.topNotes.zh).trim() : '';
-                    topNotesEn = item.topNotes.en ? formatIngredientsField(item.topNotes.en, 'en') : '';
-                } else {
-                    const split = splitBilingualString(item.topNotes);
-                    topNotesZh = split.zh; topNotesEn = split.en;
-                }
+                const split = splitBilingualString(item.topNotes);
+                topNotesZh = split.zh; topNotesEn = split.en;
             }
 
             let heartNotesZh = item.heartNotesZh ? String(item.heartNotesZh).trim() : '';
             let heartNotesEn = item.heartNotesEn ? formatIngredientsField(item.heartNotesEn, 'en') : '';
             if (!heartNotesZh && !heartNotesEn && item.heartNotes) {
-                if (typeof item.heartNotes === 'object') {
-                    heartNotesZh = item.heartNotes.zh ? String(item.heartNotes.zh).trim() : '';
-                    heartNotesEn = item.heartNotes.en ? formatIngredientsField(item.heartNotes.en, 'en') : '';
-                } else {
-                    const split = splitBilingualString(item.heartNotes);
-                    heartNotesZh = split.zh; heartNotesEn = split.en;
-                }
+                const split = splitBilingualString(item.heartNotes);
+                heartNotesZh = split.zh; heartNotesEn = split.en;
             }
 
             let baseNotesZh = item.baseNotesZh ? String(item.baseNotesZh).trim() : '';
             let baseNotesEn = item.baseNotesEn ? formatIngredientsField(item.baseNotesEn, 'en') : '';
             if (!baseNotesZh && !baseNotesEn && item.baseNotes) {
-                if (typeof item.baseNotes === 'object') {
-                    baseNotesZh = item.baseNotes.zh ? String(item.baseNotes.zh).trim() : '';
-                    baseNotesEn = item.baseNotes.en ? formatIngredientsField(item.baseNotes.en, 'en') : '';
-                } else {
-                    const split = splitBilingualString(item.baseNotes);
-                    baseNotesZh = split.zh; baseNotesEn = split.en;
-                }
+                const split = splitBilingualString(item.baseNotes);
+                baseNotesZh = split.zh; baseNotesEn = split.en;
             }
 
             const category = ['Bottle', 'Decant', 'Sample'].includes(item.category) ? item.category : 'Bottle';
@@ -1653,16 +1865,12 @@
                 purchaseDate = `${year}-${String(month).padStart(2, '0')}`;
             }
 
-            const normalizedColor = item.color
-                ? String(item.color).trim()
-                : (Array.isArray(item.colors) ? item.colors.filter(Boolean).slice(0, 2).join(' / ') : '');
-
             return {
                 id: item.id || `perf-${Date.now()}-${idx}`,
                 category,
                 brand: String(item.brand || 'UNKNOWN').trim().toUpperCase(),
                 name: String(item.name || 'Untitled Fragrance').trim(),
-                color: normalizedColor,
+                color: item.color ? String(item.color).trim() : '',
                 volume: Number(item.volume) > 0 ? Number(item.volume) : 50,
                 price,
                 giftedBy: item.giftedBy ? String(item.giftedBy).trim() : '',
@@ -1695,29 +1903,39 @@
 
         function persistLocalFallback() {
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.collection));
+                const storageKey = getLocalStorageKeyForUser(currentUser?.id);
+                localStorage.setItem(storageKey, JSON.stringify(window.collection));
             } catch (e) {
                 console.warn('Local fallback save skipped:', e);
             }
         }
 
         function loadCollection() {
-            const importedNormalized = DEFAULT_COLLECTION.map((item, idx) => normalizeEntry(item, idx));
+            const isYuenying = !currentUser || currentUser.id === 'yuenying';
+            const importedNormalized = isYuenying
+                ? DEFAULT_COLLECTION.map((item, idx) => normalizeEntry(item, idx))
+                : [];
+            const storageKey = getLocalStorageKeyForUser(currentUser?.id);
+
             try {
-                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const saved = localStorage.getItem(storageKey);
                 if (saved !== null) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        const mergedMap = new Map(parsed.map((item, idx) => {
-                            const norm = normalizeEntry(item, idx);
-                            return [norm.id, norm];
-                        }));
-                        importedNormalized.forEach(item => {
-                            if (!mergedMap.has(item.id)) {
-                                mergedMap.set(item.id, item);
-                            }
-                        });
-                        window.collection = Array.from(mergedMap.values());
+                    if (Array.isArray(parsed)) {
+                        if (isYuenying) {
+                            const mergedMap = new Map(parsed.map((item, idx) => {
+                                const norm = normalizeEntry(item, idx);
+                                return [norm.id, norm];
+                            }));
+                            importedNormalized.forEach(item => {
+                                if (!mergedMap.has(item.id)) {
+                                    mergedMap.set(item.id, item);
+                                }
+                            });
+                            window.collection = Array.from(mergedMap.values());
+                        } else {
+                            window.collection = parsed.map((item, idx) => normalizeEntry(item, idx));
+                        }
                         persistLocalFallback();
                         return;
                     }
@@ -1776,7 +1994,8 @@
                 const timestamp = `${yyyy}-${mm}-${dd}_${hh}${min}`;
 
                 const backupPayload = {
-                    app: "Yuenying's Scented World",
+                    app: "Scented World",
+                    user: currentUser.name,
                     version: 1,
                     exportedAt: now.toISOString(),
                     totalItems: window.collection.length,
@@ -1787,9 +2006,10 @@
                 const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
 
+                const safeUserSlug = currentUser.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `yuenying-scented-world-backup-${timestamp}.json`;
+                link.download = `scented-world-${safeUserSlug}-backup-${timestamp}.json`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -1802,26 +2022,20 @@
             }
         }
 
-        function downloadIngredientsBackup() {
+        function downloadIngredientsMarkdown() {
             try {
                 const now = new Date();
-                const yyyy = now.getFullYear();
-                const mm = String(now.getMonth() + 1).padStart(2, '0');
-                const dd = String(now.getDate()).padStart(2, '0');
-                const hh = String(now.getHours()).padStart(2, '0');
-                const min = String(now.getMinutes()).padStart(2, '0');
-                const timestamp = `${yyyy}-${mm}-${dd}_${hh}${min}`;
                 const dateLabel = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
                 const lines = [
-                    `# Yuenying's Scented World — Perfume Ingredients Backup`,
+                    `# Scented World (${currentUser.name}) — Perfume Ingredients Backup`,
                     `**Exported:** ${dateLabel} | **Total Fragrances:** ${window.collection.length}`,
                     ``,
                     `---`
                 ];
 
-                window.collection.forEach((rawItem, idx) => {
-                    const item = normalizeEntry(rawItem, idx);
+                window.collection.forEach((item, idx) => {
                     lines.push(``);
                     lines.push(`### ${idx + 1}. ${item.brand} — ${item.name}`);
                     lines.push(`- **Category:** ${item.category} (${item.volume} mL)`);
@@ -1841,9 +2055,10 @@
 
                 const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
+                const safeUserSlug = currentUser.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `yuenying-ingredients-backup-${timestamp}.md`;
+                link.download = `scented-world-${safeUserSlug}-ingredients-${timestamp}.md`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -1852,7 +2067,7 @@
                 showToast(`Exported ingredients for ${window.collection.length} fragrances`);
             } catch (err) {
                 console.error('Export ingredients error:', err);
-                showToast('Failed to export ingredients list');
+                showToast('Failed to export ingredients');
             }
         }
 
@@ -2011,12 +2226,14 @@
         /* ================= CORE APP LOGIC ================= */
 
         document.addEventListener('DOMContentLoaded', () => {
+            initUserProfiles();
             loadCollection();
             populatePurchaseYearOptions();
             setDefaultDateSelectors();
             renderVolumeOptions('Bottle', 50);
             setupEventListeners();
             renderCollection();
+            openUserLoginModal(false);
             if (window.lucide) lucide.createIcons();
         });
 
@@ -2156,56 +2373,272 @@
         function switchView(viewName, isEditing = false) {
             const collectionView = document.getElementById('view-collection');
             const newView = document.getElementById('view-new');
-            const buyingView = document.getElementById('view-buying');
             const navCollection = document.getElementById('nav-collection');
             const navNew = document.getElementById('nav-new');
-            const navBuying = document.getElementById('nav-buying');
-
-            const activeCollectionClass = 'min-h-[50px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-semibold transition-all duration-200 bg-charcoal text-white shadow-xs cursor-pointer';
-            const inactiveCollectionClass = 'min-h-[50px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-semibold transition-all duration-200 text-graphite active:text-charcoal cursor-pointer';
-            const activePillClass = 'min-h-[46px] flex items-center justify-center gap-1.5 px-2.5 rounded-full text-[11px] uppercase tracking-[0.1em] font-medium transition-all duration-200 bg-charcoal text-white shadow-xs cursor-pointer';
-            const inactivePillClass = 'min-h-[46px] flex items-center justify-center gap-1.5 px-2.5 rounded-full text-[11px] uppercase tracking-[0.1em] font-medium transition-all duration-200 text-graphite active:text-charcoal cursor-pointer';
-            const inactiveCenterClass = '-mt-5 w-14 h-14 rounded-full bg-champagne text-white border-4 border-alabaster shadow-[0_6px_16px_rgba(44,34,30,0.18)] flex flex-col items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer';
-            const activeCenterClass = '-mt-5 w-14 h-14 rounded-full bg-charcoal text-white border-4 border-alabaster shadow-[0_6px_16px_rgba(44,34,30,0.24)] flex flex-col items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer';
 
             if (viewName === 'collection') {
                 collectionView.classList.remove('hidden');
                 newView.classList.add('hidden');
-                if (buyingView) buyingView.classList.add('hidden');
-                navCollection.className = activeCollectionClass;
-                navNew.className = inactiveCenterClass;
-                if (navBuying) navBuying.className = inactivePillClass;
+                navCollection.className = 'flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium bg-charcoal text-white shadow-xs cursor-pointer';
+                navNew.className = 'flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium text-graphite active:text-charcoal cursor-pointer';
                 renderCollection();
-            } else if (viewName === 'buying') {
-                if (compareMode) exitCompareMode();
-                collectionView.classList.add('hidden');
-                newView.classList.add('hidden');
-                if (buyingView) buyingView.classList.remove('hidden');
-                navCollection.className = inactiveCollectionClass;
-                navNew.className = inactiveCenterClass;
-                if (navBuying) navBuying.className = activePillClass;
             } else {
                 if (compareMode) exitCompareMode();
                 collectionView.classList.add('hidden');
-                if (buyingView) buyingView.classList.add('hidden');
                 newView.classList.remove('hidden');
-                navNew.className = activeCenterClass;
-                navCollection.className = inactiveCollectionClass;
-                if (navBuying) navBuying.className = inactivePillClass;
+                navNew.className = 'flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium bg-charcoal text-white shadow-xs cursor-pointer';
+                navCollection.className = 'flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-full text-xs uppercase tracking-[0.12em] font-medium text-graphite active:text-charcoal cursor-pointer';
 
-                // Preserve draft data when switching back from Collection/Buying; only reset if leaving an edit session
-                const currentEntryId = document.getElementById('entry-id')?.value;
-                if (!isEditing && currentEntryId) resetForm();
+                const currentEntryId = document.getElementById('entry-id').value;
+                if (!isEditing && currentEntryId) {
+                    resetForm();
+                }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function handleNavCompare() {
-            const collectionView = document.getElementById('view-collection');
-            if (collectionView && collectionView.classList.contains('hidden')) {
-                switchView('collection');
+        /* ================= BUYING CHECK INSIDE NEW PURCHASE ================= */
+
+        function toggleBuyingDrawer() {
+            const panel = document.getElementById('buying-check-panel');
+            if (!panel) return;
+            const willShow = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willShow);
+            if (willShow) {
+                const input = document.getElementById('buying-notes-input');
+                if (input) input.focus();
+                if (window.lucide) lucide.createIcons();
             }
-            toggleCompareMode();
+        }
+
+        function closeBuyingDrawer() {
+            const panel = document.getElementById('buying-check-panel');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function clearBuyingInput() {
+            const input = document.getElementById('buying-notes-input');
+            if (input) input.value = '';
+            buyingDetectedState = { top: [], heart: [], base: [], rawText: '' };
+            buyingSelectedNoteFilter = '';
+            document.getElementById('buying-detected-box').classList.add('hidden');
+            document.getElementById('buying-results-list').innerHTML = '';
+        }
+
+        const BILINGUAL_NOTE_SYNONYMS = [
+            ['bergamot', '佛手柑', '香檸檬'],
+            ['cardamom', '小荳蔻', '小豆蔻'],
+            ['pink pepper', '粉紅胡椒', '粉色胡椒'],
+            ['black pepper', '黑胡椒'],
+            ['ginger', '生薑', '薑'],
+            ['violet leaf', 'violet leaves', '紫羅蘭葉'],
+            ['violet', '紫羅蘭'],
+            ['peony', '牡丹'],
+            ['jasmine', '茉莉', '沙巴茉莉', '印度茉莉'],
+            ['rose', '玫瑰', '大馬士革玫瑰', '玫瑰花瓣'],
+            ['iris', 'orris', '鳶尾', '鳶尾花', '鳶尾草'],
+            ['tuberose', '晚香玉'],
+            ['lily-of-the-valley', 'lily of the valley', 'lily of the vally', '鈴蘭'],
+            ['sandalwood', '檀香', '檀香木', '檀木', '白檀木', '澳洲檀木'],
+            ['cedar', 'cedarwood', '雪松', '雪松木', '白雪松', '雪松心'],
+            ['vetiver', '香根草', '岩蘭草'],
+            ['musk', 'white musk', 'silk musk', '麝香', '白麝香', '絲綢麝香'],
+            ['amber', 'white amber', 'dry amber', '琥珀', '白琥珀', '乾琥珀'],
+            ['vanilla', '香草'],
+            ['incense', '焚香'],
+            ['lavender', '薰衣草'],
+            ['pear', '梨'],
+            ['green tea', '綠茶'],
+            ['osmanthus', '桂花'],
+            ['patchouli', '廣藿香'],
+            ['tonka bean', '零陵香豆']
+        ];
+
+        function notesAreEquivalent(noteA, noteB) {
+            const a = String(noteA || '').toLowerCase().trim();
+            const b = String(noteB || '').toLowerCase().trim();
+            if (!a || !b) return false;
+            if (ingredientsShareCoreWord(a, b)) return true;
+
+            for (const group of BILINGUAL_NOTE_SYNONYMS) {
+                const matchA = group.some(term => a.includes(term) || term.includes(a));
+                const matchB = group.some(term => b.includes(term) || term.includes(b));
+                if (matchA && matchB) return true;
+            }
+            return false;
+        }
+
+        function extractTiersFromRawNotes(rawText) {
+            const normalized = String(rawText || '')
+                .replace(/\u00A0/g, ' ')
+                .replace(/\r\n/g, '\n')
+                .replace(/：/g, ':');
+
+            const rawLines = normalized.split('\n').map(l => l.trim()).filter(Boolean);
+            const segments = [];
+            rawLines.forEach(line => {
+                const splitInline = line.split(/(?=(?:前調|前味|初調|頭調|中調|中味|核心調|心調|後調|後味|基調|尾調|top\s*(?:notes?)?|head\s*(?:notes?)?|heart\s*(?:notes?)?|middle\s*(?:notes?)?|mid\s*(?:notes?)?|base\s*(?:notes?)?|dry\s*-?\s*down\s*(?:notes?)?)\s*(?:[:\-–—]|\b(?:are|is|include|includes)\b))/i);
+                splitInline.forEach(part => {
+                    part.split(/[;；|｜]/).forEach(s => {
+                        const trimmed = s.trim();
+                        if (trimmed) segments.push(trimmed);
+                    });
+                });
+            });
+
+            const labelRegex = /^(前調|前味|初調|頭調|中調|中味|核心調|心調|後調|後味|基調|尾調|top\s*(?:notes?)?|head\s*(?:notes?)?|heart\s*(?:notes?)?|middle\s*(?:notes?)?|mid\s*(?:notes?)?|base\s*(?:notes?)?|dry\s*-?\s*down\s*(?:notes?)?)\s*(?:[:\-–—]\s*|\b(?:are|is|include|includes)\b\s*|\s+)(.*)$/i;
+            const tiers = { top: [], heart: [], base: [] };
+            let matchedAnyLabel = false;
+
+            segments.forEach(seg => {
+                const m = seg.match(labelRegex);
+                if (!m) return;
+                matchedAnyLabel = true;
+                const lbl = m[1].toLowerCase().replace(/\s+/g, '');
+                let key = 'top';
+                if (/^(中調|中味|核心調|心調|heart|middle|mid)/.test(lbl)) key = 'heart';
+                else if (/^(後調|後味|基調|尾調|base|drydown)/.test(lbl)) key = 'base';
+
+                const tokens = tokenizeIngredientList(m[2].replace(/[。\.]+$/g, ''));
+                tokens.forEach(t => {
+                    if (!tiers[key].includes(t)) tiers[key].push(t);
+                });
+            });
+
+            if (!matchedAnyLabel && normalized.trim()) {
+                const flatTokens = tokenizeIngredientList(normalized);
+                tiers.top = flatTokens;
+            }
+            return tiers;
+        }
+
+        function evaluateBuyingSimilarity() {
+            const rawText = document.getElementById('buying-notes-input').value;
+            const detectedBox = document.getElementById('buying-detected-box');
+            const chipsContainer = document.getElementById('buying-pyramid-chips');
+            const resultsList = document.getElementById('buying-results-list');
+            const countBadge = document.getElementById('buying-similar-count-badge');
+
+            if (!rawText.trim()) {
+                detectedBox.classList.add('hidden');
+                resultsList.innerHTML = '';
+                return;
+            }
+
+            const tiers = extractTiersFromRawNotes(rawText);
+            buyingDetectedState = { ...tiers, rawText };
+
+            const allCandidateNotes = [...tiers.top, ...tiers.heart, ...tiers.base];
+            if (allCandidateNotes.length === 0) {
+                detectedBox.classList.add('hidden');
+                resultsList.innerHTML = '';
+                return;
+            }
+
+            const scoredPerfumes = window.collection.map(perf => {
+                const perfTop = [...tokenizeIngredientList(perf.topNotesZh), ...tokenizeIngredientList(perf.topNotesEn)];
+                const perfHeart = [...tokenizeIngredientList(perf.heartNotesZh), ...tokenizeIngredientList(perf.heartNotesEn)];
+                const perfBase = [...tokenizeIngredientList(perf.baseNotesZh), ...tokenizeIngredientList(perf.baseNotesEn)];
+                const perfAll = [...perfTop, ...perfHeart, ...perfBase];
+
+                const matchedNotes = allCandidateNotes.filter(cand => perfAll.some(pn => notesAreEquivalent(cand, pn)));
+                const similarityPct = allCandidateNotes.length > 0
+                    ? Math.round((matchedNotes.length / allCandidateNotes.length) * 100)
+                    : 0;
+
+                return {
+                    perf,
+                    matchedNotes,
+                    similarityPct,
+                    perfTop,
+                    perfHeart,
+                    perfBase,
+                    perfAll
+                };
+            }).filter(entry => entry.matchedNotes.length > 0)
+              .sort((a, b) => b.similarityPct - a.similarityPct || b.matchedNotes.length - a.matchedNotes.length);
+
+            countBadge.textContent = `${scoredPerfumes.length} / ${window.collection.length} Similar`;
+
+            const tierMeta = [
+                { key: 'top', label: '前調 Top', notes: tiers.top },
+                { key: 'heart', label: '中調 Heart', notes: tiers.heart },
+                { key: 'base', label: '後調 Base', notes: tiers.base }
+            ].filter(t => t.notes.length > 0);
+
+            chipsContainer.innerHTML = tierMeta.map(t => {
+                const chipsHtml = t.notes.map(note => {
+                    const matchCount = window.collection.filter(perf => {
+                        const tierList = t.key === 'top'
+                            ? [...tokenizeIngredientList(perf.topNotesZh), ...tokenizeIngredientList(perf.topNotesEn)]
+                            : (t.key === 'heart'
+                                ? [...tokenizeIngredientList(perf.heartNotesZh), ...tokenizeIngredientList(perf.heartNotesEn)]
+                                : [...tokenizeIngredientList(perf.baseNotesZh), ...tokenizeIngredientList(perf.baseNotesEn)]);
+                        return tierList.some(pn => notesAreEquivalent(note, pn));
+                    }).length;
+
+                    const isSelected = buyingSelectedNoteFilter === note;
+                    const jsNote = note.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `<button type="button" onclick="toggleBuyingNoteChipFilter('${jsNote}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${isSelected ? 'bg-charcoal text-white border-charcoal' : (matchCount > 0 ? 'bg-champagneLight/75 text-charcoal border-champagne/50' : 'bg-alabaster text-graphite border-hairline')}">
+                        <span>${escapeHTML(note)}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-semibold ${isSelected ? 'bg-champagne text-white' : 'bg-white text-charcoal'}">${matchCount}</span>
+                    </button>`;
+                }).join('');
+
+                return `<div>
+                    <span class="text-[9px] uppercase tracking-wider text-graphite font-semibold block mb-1">${t.label}</span>
+                    <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                </div>`;
+            }).join('');
+
+            detectedBox.classList.remove('hidden');
+
+            const visibleMatches = buyingSelectedNoteFilter
+                ? scoredPerfumes.filter(s => s.perfAll.some(pn => notesAreEquivalent(buyingSelectedNoteFilter, pn)))
+                : scoredPerfumes;
+
+            if (visibleMatches.length === 0) {
+                resultsList.innerHTML = `<p class="text-[11px] text-graphite text-center py-2 bg-white rounded-xl border border-hairline">No perfumes in ${escapeHTML(currentUser.name)}'s collection share these exact notes.</p>`;
+            } else {
+                resultsList.innerHTML = visibleMatches.slice(0, 6).map(({ perf, matchedNotes, similarityPct }) => `
+                    <div class="bg-white rounded-xl border border-hairline p-2.5 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] uppercase tracking-wider font-semibold text-champagne">${escapeHTML(perf.brand)}</span>
+                                <span class="text-[9px] text-graphite/60">· ${escapeHTML(perf.category)}</span>
+                            </div>
+                            <p class="editorial-title text-base font-medium text-charcoal truncate">${escapeHTML(perf.name)}</p>
+                            <p class="text-[10px] text-graphite truncate mt-0.5">Shared: ${matchedNotes.map(n => escapeHTML(n)).join(', ')}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 ${similarityPct >= 60 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-champagneLight/80 text-charcoal border border-champagne/40'}">
+                            ${similarityPct}% Match
+                        </span>
+                    </div>
+                `).join('');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleBuyingNoteChipFilter(note) {
+            buyingSelectedNoteFilter = buyingSelectedNoteFilter === note ? '' : note;
+            evaluateBuyingSimilarity();
+        }
+
+        function insertBuyingNotesToForm() {
+            const hasCJK = (text) => /[\u4e00-\u9fff\u3400-\u4dbf]/.test(text);
+            const splitTierToInputs = (notesArr, zhId, enId) => {
+                const zh = notesArr.filter(n => hasCJK(n));
+                const en = notesArr.filter(n => !hasCJK(n)).map(n => capitalizeIngredient(n));
+                if (zh.length) document.getElementById(zhId).value = zh.join('、');
+                if (en.length) document.getElementById(enId).value = en.join(', ');
+            };
+
+            splitTierToInputs(buyingDetectedState.top, 'input-top-notes-zh', 'input-top-notes-en');
+            splitTierToInputs(buyingDetectedState.heart, 'input-heart-notes-zh', 'input-heart-notes-en');
+            splitTierToInputs(buyingDetectedState.base, 'input-base-notes-zh', 'input-base-notes-en');
+
+            closeBuyingDrawer();
+            showToast('Notes inserted into New Purchase form');
         }
 
         function setFilter(category) {
@@ -2415,7 +2848,6 @@
             const colWidthClass = items.length === 2 ? 'w-1/2' : 'min-w-[165px]';
 
             let html = `<table class="w-full border-collapse text-left">`;
-
             html += `<thead><tr class="border-b border-hairline bg-alabaster/70">`;
             items.forEach((item, idx) => {
                 html += `
@@ -3241,478 +3673,6 @@
             }
         }
 
-        /* ================= BUYING SIMILARITY & OVERLAP ENGINE ================= */
-
-        const BILINGUAL_NOTE_SYNONYMS = [
-            ['bergamot', '佛手柑', '香檸檬'],
-            ['cardamom', '小豆蔻', '小荳蔻', '豆蔻'],
-            ['pink pepper', '粉紅胡椒', '粉色胡椒'],
-            ['black pepper', '黑胡椒'],
-            ['pepper', '胡椒'],
-            ['ginger', '生薑', '薑'],
-            ['citrus', '柑橘', '甜橙', 'orange', 'lemon', '檸檬'],
-            ['violet leaf', '紫羅蘭葉'],
-            ['violet', '紫羅蘭'],
-            ['iris', 'orris', '鳶尾', '鳶尾花', '鳶尾草'],
-            ['rose', '玫瑰', '大馬士革玫瑰', '玫瑰花瓣'],
-            ['jasmine', '茉莉', '沙巴茉莉'],
-            ['peony', '牡丹'],
-            ['lily of the valley', 'lily-of-the-valley', '鈴蘭'],
-            ['tuberose', '晚香玉'],
-            ['geranium', '天竺葵'],
-            ['osmanthus', '桂花'],
-            ['green tea', 'tea', '綠茶', '茶'],
-            ['pear', '梨'],
-            ['lavender', '薰衣草'],
-            ['sandalwood', '檀香', '檀香木', '檀木', '白檀木'],
-            ['cedar', 'cedarwood', '雪松', '雪松木', '白雪松'],
-            ['vetiver', '香根草', '岩蘭草'],
-            ['musk', 'white musk', '麝香', '白麝香', '絲綢麝香'],
-            ['amber', 'dry amber', 'white amber', '琥珀', '乾琥珀', '白琥珀'],
-            ['vanilla', '香草'],
-            ['incense', '焚香'],
-            ['guaiac wood', '癒創木'],
-            ['moss', 'oakmoss', '苔蘚', '橡木苔'],
-            ['patchouli', '廣藿香'],
-            ['tonka bean', '零陵香豆'],
-            ['carrot', '胡蘿蔔', '胡蘿蔔籽'],
-            ['cyclamen', '仙客來'],
-            ['freesia', '小蒼蘭'],
-            ['green notes', 'green leaf', '綠意', '綠葉']
-        ];
-
-        function extractNoteConcepts(rawStr) {
-            const tokens = tokenizeIngredientList(rawStr);
-            const concepts = new Set();
-            tokens.forEach(tok => {
-                const lower = tok.toLowerCase().trim();
-                let matchedGroup = false;
-                BILINGUAL_NOTE_SYNONYMS.forEach((group, idx) => {
-                    if (group.some(term => lower === term || lower.includes(term) || term.includes(lower))) {
-                        concepts.add(`syn_${idx}`);
-                        matchedGroup = true;
-                    }
-                });
-                if (!matchedGroup) {
-                    const terms = getIngredientMatchTerms(lower);
-                    terms.forEach(t => concepts.add(`raw_${t}`));
-                }
-            });
-            return concepts;
-        }
-
-        function doNotesMatch(noteA, noteB) {
-            if (!noteA || !noteB) return false;
-            if (ingredientsShareCoreWord(noteA, noteB)) return true;
-            const cA = extractNoteConcepts(noteA);
-            const cB = extractNoteConcepts(noteB);
-            for (const c of cA) {
-                if (cB.has(c)) return true;
-            }
-            return false;
-        }
-
-        function parsePyramidFromRawText(rawText) {
-            const normalized = String(rawText || '')
-                .replace(/\u00A0/g, ' ')
-                .replace(/\r\n/g, '\n')
-                .replace(/：/g, ':');
-
-            const rawLines = normalized.split('\n').map(line => line.trim()).filter(Boolean);
-            const segments = [];
-            rawLines.forEach(line => {
-                const splitInline = line.split(/(?=(?:前調|前味|初調|頭調|中調|中味|核心調|心調|後調|後味|基調|尾調|top\s*(?:notes?)?|head\s*(?:notes?)?|heart\s*(?:notes?)?|middle\s*(?:notes?)?|mid\s*(?:notes?)?|base\s*(?:notes?)?|dry\s*-?\s*down\s*(?:notes?)?)\s*(?:[:\-–—]|\b(?:are|is|include|includes|consist\s+of|feature|features)\b))/i);
-                splitInline.forEach(part => {
-                    part.split(/[;；|｜]/).forEach(s => {
-                        const trimmed = s.trim().replace(/^[/／]+|[/／]+$/g, '').trim();
-                        if (trimmed) segments.push(trimmed);
-                    });
-                });
-            });
-
-            const labelRegex = /^(前調|前味|初調|頭調|中調|中味|核心調|心調|後調|後味|基調|尾調|top\s*(?:notes?)?|head\s*(?:notes?)?|heart\s*(?:notes?)?|middle\s*(?:notes?)?|mid\s*(?:notes?)?|base\s*(?:notes?)?|dry\s*-?\s*down\s*(?:notes?)?)\s*(?:[:\-–—]\s*|\b(?:are|is|include|includes|consist\s+of|feature|features)\b\s*|\s+)(.*)$/i;
-            const classifyTier = (label) => {
-                const l = label.toLowerCase().replace(/\s+/g, '');
-                if (/^(前調|前味|初調|頭調|top|head)/.test(l)) return 'top';
-                if (/^(中調|中味|核心調|心調|heart|middle|mid)/.test(l)) return 'heart';
-                if (/^(後調|後味|基調|尾調|base|drydown)/.test(l)) return 'base';
-                return null;
-            };
-
-            const result = { top: [], heart: [], base: [] };
-            segments.forEach(seg => {
-                const match = seg.match(labelRegex);
-                if (!match) return;
-                const tier = classifyTier(match[1]);
-                const content = match[2]
-                    .replace(/^(?:are|is|include|includes|consist\s+of|feature|features)\b\s*/i, '')
-                    .replace(/\s+(?:and|&)\s+/gi, ', ')
-                    .replace(/[。\.]+$/g, '')
-                    .trim();
-                if (tier && content) {
-                    result[tier].push(content);
-                }
-            });
-
-            // Fallback if user pasted a flat list of notes without labels
-            if (!result.top.length && !result.heart.length && !result.base.length && normalized.trim()) {
-                result.heart.push(normalized.replace(/\n+/g, ', ').trim());
-            }
-
-            return {
-                top: tokenizeIngredientList(result.top.join(', ')).join(', '),
-                heart: tokenizeIngredientList(result.heart.join(', ')).join(', '),
-                base: tokenizeIngredientList(result.base.join(', ')).join(', ')
-            };
-        }
-
-        function autoDetectBuyingNotesLive() {
-            const raw = document.getElementById('buying-notes-paragraph').value;
-            if (!raw.trim()) {
-                document.getElementById('buying-top-notes').value = '';
-                document.getElementById('buying-heart-notes').value = '';
-                document.getElementById('buying-base-notes').value = '';
-                activeBuyingNoteFilter = null;
-                renderBuyingPyramidChips();
-                document.getElementById('buying-results-container').classList.add('hidden');
-                return;
-            }
-            const parsed = parsePyramidFromRawText(raw);
-            document.getElementById('buying-top-notes').value = parsed.top;
-            document.getElementById('buying-heart-notes').value = parsed.heart;
-            document.getElementById('buying-base-notes').value = parsed.base;
-            activeBuyingNoteFilter = null;
-            renderBuyingPyramidChips();
-            evaluateBuyingSimilarity();
-        }
-
-        let activeBuyingNoteFilter = null;
-
-        function onBuyingPyramidEdit() {
-            activeBuyingNoteFilter = null;
-            renderBuyingPyramidChips();
-            evaluateBuyingSimilarity();
-        }
-
-        function toggleBuyingPyramidNoteFilter(tier, noteText) {
-            if (activeBuyingNoteFilter && activeBuyingNoteFilter.tier === tier && activeBuyingNoteFilter.note === noteText) {
-                activeBuyingNoteFilter = null;
-            } else {
-                activeBuyingNoteFilter = { tier, note: noteText };
-            }
-            renderBuyingPyramidChips();
-            evaluateBuyingSimilarity();
-        }
-
-        function countTierNoteMatchesInCollection(tier, noteText) {
-            return window.collection.filter(item => {
-                const tierTokens = tier === 'top'
-                    ? [...tokenizeIngredientList(item.topNotesZh), ...tokenizeIngredientList(item.topNotesEn)]
-                    : tier === 'heart'
-                        ? [...tokenizeIngredientList(item.heartNotesZh), ...tokenizeIngredientList(item.heartNotesEn)]
-                        : [...tokenizeIngredientList(item.baseNotesZh), ...tokenizeIngredientList(item.baseNotesEn)];
-                return tierTokens.some(t => doNotesMatch(noteText, t));
-            }).length;
-        }
-
-        function renderBuyingPyramidChips() {
-            const tiers = [
-                { key: 'top', inputId: 'buying-top-notes', containerId: 'buying-top-chips' },
-                { key: 'heart', inputId: 'buying-heart-notes', containerId: 'buying-heart-chips' },
-                { key: 'base', inputId: 'buying-base-notes', containerId: 'buying-base-chips' }
-            ];
-
-            tiers.forEach(({ key, inputId, containerId }) => {
-                const inputEl = document.getElementById(inputId);
-                const boxEl = document.getElementById(containerId);
-                if (!inputEl || !boxEl) return;
-
-                const tokens = tokenizeIngredientList(inputEl.value);
-                if (tokens.length === 0) {
-                    boxEl.innerHTML = '';
-                    boxEl.classList.add('hidden');
-                    boxEl.classList.remove('flex');
-                    return;
-                }
-
-                boxEl.innerHTML = tokens.map(tok => {
-                    const matchCount = countTierNoteMatchesInCollection(key, tok);
-                    const isSelected = activeBuyingNoteFilter && activeBuyingNoteFilter.tier === key && activeBuyingNoteFilter.note === tok;
-                    const escapedTok = escapeHTML(tok);
-                    const jsSafeTok = tok.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-
-                    if (matchCount > 0) {
-                        const btnClass = isSelected
-                            ? 'bg-charcoal text-white border-charcoal shadow-2xs'
-                            : 'bg-champagneLight/80 hover:bg-champagneLight active:bg-charcoal active:text-white text-charcoal border-champagne/50';
-                        const badgeClass = isSelected
-                            ? 'bg-champagne text-white'
-                            : 'bg-charcoal text-white';
-                        return `<button type="button" onclick="toggleBuyingPyramidNoteFilter('${key}', '${jsSafeTok}')" title="Tap to view ${matchCount} matching perfumes in ${key} notes" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer touch-manipulation ${btnClass}">
-                            <span>${escapedTok}</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-semibold ${badgeClass}">${matchCount}</span>
-                        </button>`;
-                    }
-
-                    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-hairline bg-white text-[11px] text-graphite/70">
-                        <span>${escapedTok}</span>
-                        <span class="text-[9px] text-graphite/45">0</span>
-                    </span>`;
-                }).join('');
-
-                boxEl.classList.remove('hidden');
-                boxEl.classList.add('flex');
-            });
-        }
-
-        function analyzeBuyingCandidate() {
-            const raw = document.getElementById('buying-notes-paragraph').value;
-            if (!raw.trim() && !document.getElementById('buying-top-notes').value.trim() && !document.getElementById('buying-heart-notes').value.trim() && !document.getElementById('buying-base-notes').value.trim()) {
-                showToast('Paste perfume notes first');
-                return;
-            }
-            if (raw.trim()) {
-                autoDetectBuyingNotesLive();
-            } else {
-                renderBuyingPyramidChips();
-                evaluateBuyingSimilarity();
-            }
-            showToast('Similarity analysis updated');
-        }
-
-        function clearBuyingEvaluator() {
-            document.getElementById('buying-notes-paragraph').value = '';
-            document.getElementById('buying-top-notes').value = '';
-            document.getElementById('buying-heart-notes').value = '';
-            document.getElementById('buying-base-notes').value = '';
-            activeBuyingNoteFilter = null;
-            renderBuyingPyramidChips();
-            const res = document.getElementById('buying-results-container');
-            res.innerHTML = '';
-            res.classList.add('hidden');
-            showToast('Buying check cleared');
-        }
-
-        function evaluateBuyingSimilarity() {
-            const resultsContainer = document.getElementById('buying-results-container');
-
-            const candTopTokens = tokenizeIngredientList(document.getElementById('buying-top-notes').value);
-            const candHeartTokens = tokenizeIngredientList(document.getElementById('buying-heart-notes').value);
-            const candBaseTokens = tokenizeIngredientList(document.getElementById('buying-base-notes').value);
-            const allCandTokens = [...candTopTokens, ...candHeartTokens, ...candBaseTokens];
-
-            if (allCandTokens.length === 0) {
-                resultsContainer.classList.add('hidden');
-                return;
-            }
-
-            const candAllConcepts = extractNoteConcepts(allCandTokens.join(', '));
-            const candTopConcepts = extractNoteConcepts(candTopTokens.join(', '));
-            const candHeartConcepts = extractNoteConcepts(candHeartTokens.join(', '));
-            const candBaseConcepts = extractNoteConcepts(candBaseTokens.join(', '));
-
-            const scoredPerfumes = window.collection.map(item => {
-                const itemTopTokens = [...tokenizeIngredientList(item.topNotesZh), ...tokenizeIngredientList(item.topNotesEn)];
-                const itemHeartTokens = [...tokenizeIngredientList(item.heartNotesZh), ...tokenizeIngredientList(item.heartNotesEn)];
-                const itemBaseTokens = [...tokenizeIngredientList(item.baseNotesZh), ...tokenizeIngredientList(item.baseNotesEn)];
-                const itemAllTokens = [...itemTopTokens, ...itemHeartTokens, ...itemBaseTokens];
-
-                const itemAllConcepts = extractNoteConcepts(itemAllTokens.join(', '));
-                const itemTopConcepts = extractNoteConcepts(itemTopTokens.join(', '));
-                const itemHeartConcepts = extractNoteConcepts(itemHeartTokens.join(', '));
-                const itemBaseConcepts = extractNoteConcepts(itemBaseTokens.join(', '));
-
-                let sharedConceptCount = 0;
-                candAllConcepts.forEach(c => {
-                    if (itemAllConcepts.has(c)) sharedConceptCount++;
-                });
-
-                const calcTierScore = (setA, setB) => {
-                    if (setA.size === 0 || setB.size === 0) return null;
-                    let hit = 0;
-                    setA.forEach(c => { if (setB.has(c)) hit++; });
-                    return (2 * hit) / (setA.size + setB.size);
-                };
-
-                const topSim = calcTierScore(candTopConcepts, itemTopConcepts);
-                const heartSim = calcTierScore(candHeartConcepts, itemHeartConcepts);
-                const baseSim = calcTierScore(candBaseConcepts, itemBaseConcepts);
-
-                const overallDice = (candAllConcepts.size + itemAllConcepts.size) > 0
-                    ? (2 * sharedConceptCount) / (candAllConcepts.size + itemAllConcepts.size)
-                    : 0;
-                const candCoverage = candAllConcepts.size > 0 ? sharedConceptCount / candAllConcepts.size : 0;
-
-                let weightedSum = overallDice * 0.55 + candCoverage * 0.25;
-                let totalWeight = 0.80;
-                if (topSim !== null) { weightedSum += topSim * 0.05; totalWeight += 0.05; }
-                if (heartSim !== null) { weightedSum += heartSim * 0.08; totalWeight += 0.08; }
-                if (baseSim !== null) { weightedSum += baseSim * 0.07; totalWeight += 0.07; }
-
-                const similarityPct = Math.min(100, Math.round((weightedSum / totalWeight) * 100));
-
-                const matchedCandNotes = allCandTokens.filter(cTok =>
-                    itemAllTokens.some(iTok => doNotesMatch(cTok, iTok))
-                );
-                const uniqueMatchedLabels = Array.from(new Set(matchedCandNotes));
-
-                const matchesSelectedTierNote = activeBuyingNoteFilter
-                    ? (activeBuyingNoteFilter.tier === 'top'
-                        ? itemTopTokens.some(t => doNotesMatch(activeBuyingNoteFilter.note, t))
-                        : activeBuyingNoteFilter.tier === 'heart'
-                            ? itemHeartTokens.some(t => doNotesMatch(activeBuyingNoteFilter.note, t))
-                            : itemBaseTokens.some(t => doNotesMatch(activeBuyingNoteFilter.note, t)))
-                    : true;
-
-                return {
-                    item,
-                    similarityPct,
-                    sharedConceptCount,
-                    uniqueMatchedLabels,
-                    matchesSelectedTierNote,
-                    itemTopTokens,
-                    itemHeartTokens,
-                    itemBaseTokens
-                };
-            });
-
-            scoredPerfumes.sort((a, b) => b.similarityPct - a.similarityPct);
-
-            // Count how many perfumes in the collection share similarity (> 0% overlap)
-            const similarPerfumesAll = scoredPerfumes.filter(entry => entry.sharedConceptCount > 0 || entry.similarityPct > 0);
-            const similarCount = similarPerfumesAll.length;
-            const totalCollectionCount = window.collection.length;
-
-            const displayedMatches = activeBuyingNoteFilter
-                ? scoredPerfumes.filter(entry => entry.matchesSelectedTierNote)
-                : similarPerfumesAll;
-
-            const highestMatch = similarPerfumesAll[0] || { similarityPct: 0, item: null, uniqueMatchedLabels: [] };
-
-            let verdictTitle = 'Distinct Addition';
-            let verdictDesc = `${similarCount} of ${totalCollectionCount} perfumes in your collection share notes with this candidate.`;
-            let verdictBadgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
-
-            if (highestMatch.similarityPct >= 60) {
-                verdictTitle = 'High Overlap Warning';
-                verdictDesc = `${similarCount} of ${totalCollectionCount} perfumes share notes — closest is ${escapeHTML(highestMatch.item.brand)} ${escapeHTML(highestMatch.item.name)} (${highestMatch.similarityPct}% match).`;
-                verdictBadgeClass = 'bg-amber-50 text-amber-900 border-amber-300';
-            } else if (highestMatch.similarityPct >= 35) {
-                verdictTitle = 'Familiar DNA';
-                verdictDesc = `${similarCount} of ${totalCollectionCount} perfumes share notes — closest is ${escapeHTML(highestMatch.item.brand)} ${escapeHTML(highestMatch.item.name)} (${highestMatch.similarityPct}% match).`;
-                verdictBadgeClass = 'bg-champagneLight/80 text-charcoal border-champagne/40';
-            }
-
-            const tierLabelMap = { top: '前調 Top', heart: '中調 Heart', base: '後調 Base' };
-
-            let html = `
-            <!-- Overall Collection Similarity Summary Card -->
-            <div class="bg-white rounded-2xl border border-hairline p-4 space-y-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <span class="text-[9px] uppercase tracking-[0.16em] text-champagne font-semibold block">Collection Similarity Count</span>
-                        <h2 class="editorial-title text-2xl text-charcoal font-medium leading-tight mt-0.5">${similarCount} <span class="text-sm font-sans font-normal text-graphite">/ ${totalCollectionCount} Perfumes Similar</span></h2>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full border text-[10px] font-semibold shrink-0 ${verdictBadgeClass}">
-                        ${verdictTitle}
-                    </span>
-                </div>
-
-                <p class="text-xs text-graphite leading-relaxed">${verdictDesc}</p>
-            </div>
-
-            ${activeBuyingNoteFilter ? `
-            <div class="flex items-center justify-between gap-2 bg-champagneLight/80 border border-champagne/50 rounded-xl px-3.5 py-2">
-                <span class="text-[11px] text-charcoal truncate">
-                    Filtered by <strong>${tierLabelMap[activeBuyingNoteFilter.tier]}</strong>: <strong>${escapeHTML(activeBuyingNoteFilter.note)}</strong> (${displayedMatches.length})
-                </span>
-                <button type="button" onclick="toggleBuyingPyramidNoteFilter('${activeBuyingNoteFilter.tier}', '${activeBuyingNoteFilter.note.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-charcoal text-white text-[9px] uppercase tracking-wider font-medium shrink-0 cursor-pointer">
-                    Show All
-                </button>
-            </div>` : ''}
-
-            <!-- Matching Perfumes List -->
-            <div class="space-y-2.5">
-                <div class="flex items-center justify-between px-1">
-                    <h3 class="text-[11px] uppercase tracking-[0.14em] font-semibold text-charcoal">${activeBuyingNoteFilter ? 'Matching Perfumes' : 'Similar Perfumes in Collection'} (${displayedMatches.length})</h3>
-                    <span class="text-[10px] text-graphite">Ranked by similarity</span>
-                </div>
-            `;
-
-            if (displayedMatches.length === 0) {
-                html += `
-                <div class="bg-white rounded-2xl border border-hairline p-5 text-center text-xs text-graphite">
-                    No perfumes in your collection share notes with this selection.
-                </div>`;
-            }
-
-            displayedMatches.forEach(({ item, similarityPct, uniqueMatchedLabels, itemTopTokens, itemHeartTokens, itemBaseTokens }) => {
-                const renderComparedRow = (labelZh, labelEn, candArr, itemArr) => {
-                    if (candArr.length === 0 && itemArr.length === 0) return '';
-                    const itemPills = itemArr.length > 0
-                        ? itemArr.map(t => {
-                            const hit = candArr.some(ct => doNotesMatch(t, ct)) || allCandTokens.some(ct => doNotesMatch(t, ct));
-                            return `<span class="px-2 py-0.5 rounded-full text-[10px] border ${hit ? 'bg-champagneLight text-charcoal border-champagne font-semibold' : 'bg-alabaster text-graphite border-hairline'}">${escapeHTML(t)}</span>`;
-                        }).join('')
-                        : `<span class="text-[10px] text-graphite/40 italic">—</span>`;
-
-                    return `
-                    <div class="space-y-1">
-                        <span class="text-[9px] font-semibold text-graphite uppercase tracking-wider">${labelZh} ${labelEn}</span>
-                        <div class="flex flex-wrap gap-1">${itemPills}</div>
-                    </div>`;
-                };
-
-                html += `
-                <div class="bg-white rounded-2xl border border-hairline p-3.5 space-y-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-                    <div class="flex items-center gap-3">
-                        <div onclick="openDetailModal('${item.id}')" class="w-14 h-14 rounded-xl bg-white border border-hairline p-1.5 flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">
-                            ${item.photo ? `<img src="${escapeHTML(item.photo)}" alt="" referrerpolicy="no-referrer" class="max-h-11 max-w-full object-contain object-center mx-auto">` : getFallbackBottleSVG(item.category, true)}
-                        </div>
-                        <div class="flex-1 min-w-0 cursor-pointer" onclick="openDetailModal('${item.id}')">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="text-[9px] uppercase tracking-[0.16em] font-semibold text-champagne truncate">${escapeHTML(item.brand)}</p>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${similarityPct >= 50 ? 'bg-charcoal text-white' : 'bg-champagneLight/85 text-charcoal border border-champagne/40'}">
-                                    ${similarityPct}% Similar
-                                </span>
-                            </div>
-                            <h4 class="editorial-title text-lg text-charcoal font-medium leading-snug truncate">${escapeHTML(item.name)}</h4>
-                            <p class="text-[10px] text-graphite mt-0.5">${escapeHTML(item.category)} · ${item.volume}mL · ${escapeHTML(item.generalNotes || '—')}</p>
-                        </div>
-                    </div>
-
-                    <!-- Similarity Progress Bar -->
-                    <div class="w-full h-1.5 rounded-full bg-ivory overflow-hidden">
-                        <div class="h-full rounded-full bg-champagne transition-all duration-300" style="width: ${similarityPct}%"></div>
-                    </div>
-
-                    ${uniqueMatchedLabels.length > 0 ? `
-                    <div class="bg-alabaster rounded-xl px-3 py-2 border border-hairline/80 flex flex-wrap items-center gap-1.5">
-                        <span class="text-[9px] uppercase tracking-wider font-semibold text-champagne mr-1">Shared Notes:</span>
-                        ${uniqueMatchedLabels.map(m => `<span class="px-2 py-0.5 rounded-full bg-white border border-champagne/40 text-[10px] font-medium text-charcoal">${escapeHTML(m)}</span>`).join('')}
-                    </div>` : ''}
-
-                    <!-- Expandable Side-by-Side Notes Breakdown -->
-                    <details class="group pt-1 border-t border-hairline/60">
-                        <summary class="list-none flex items-center justify-between text-[10px] uppercase tracking-wider font-medium text-graphite cursor-pointer select-none py-1">
-                            <span>Compare Full Notes Pyramid</span>
-                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-champagne transition-transform group-open:rotate-180"></i>
-                        </summary>
-                        <div class="pt-2 space-y-2">
-                            ${renderComparedRow('前調', 'Top', candTopTokens, itemTopTokens)}
-                            ${renderComparedRow('中調', 'Heart', candHeartTokens, itemHeartTokens)}
-                            ${renderComparedRow('後調', 'Base', candBaseTokens, itemBaseTokens)}
-                        </div>
-                    </details>
-                </div>`;
-            });
-
-            html += `</div>`;
-            resultsContainer.innerHTML = html;
-            resultsContainer.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        }
-
         function startEditEntry(id) {
             const item = window.collection.find(p => p.id === id);
             if (!item) return;
@@ -3767,6 +3727,13 @@
             updatePhotoPreview(currentPhotoData);
         }
 
+        function triggerSubmitValidation() {
+            const form = document.getElementById('purchase-form');
+            if (form && typeof form.reportValidity === 'function') {
+                form.reportValidity();
+            }
+        }
+
         function handleFormSubmit(event) {
             event.preventDefault();
 
@@ -3775,14 +3742,11 @@
             const brand = document.getElementById('input-brand').value.trim().toUpperCase();
             const name = document.getElementById('input-name').value.trim();
             const volume = parseFloat(document.getElementById('input-volume').value);
-            if (isNaN(volume) || volume <= 0) {
-                showToast('Please enter a valid volume (mL)');
-                const customWrapper = document.getElementById('custom-volume-wrapper');
-                if (customWrapper) customWrapper.classList.remove('hidden');
-                document.getElementById('input-volume').focus();
+            if (!volume || volume <= 0) {
+                showToast('Please select or enter a valid volume');
                 return;
             }
-            const price = category === 'Sample' ? 0 : parseFloat(document.getElementById('input-price').value);
+            const price = category === 'Sample' ? 0 : (parseFloat(document.getElementById('input-price').value) || 0);
             const giftedBy = category === 'Sample' ? document.getElementById('input-gifted').value.trim() : '';
             const merchant = document.getElementById('input-merchant').value.trim();
             const purchaseDate = document.getElementById('input-purchase-date').value;
@@ -3834,7 +3798,7 @@
                 showToast('Fragrance updated');
             } else {
                 window.collection.unshift(entryData);
-                showToast(`${brand} saved`);
+                showToast(`${brand} saved to ${currentUser.name}`);
             }
 
             saveCollection();
@@ -3861,6 +3825,7 @@
                 closeDetailModal();
                 closeBackupModal();
                 closeCompareModal();
+                closeUserLoginModal();
             }
         });
     </script>
